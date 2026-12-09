@@ -2,6 +2,10 @@
 
 All notable changes to this theme are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.3.1 — 2026-12-09
+
+- Header fix: the menu button no longer shows on desktop, so logo, search, store, account and cart sit in one row. Larger logo and wider search.
+
 ## 0.3.0 — 2026-12-09
 
 Nisha Cloth Store brand and a closer storefront layout.
