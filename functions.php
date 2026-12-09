@@ -48,6 +48,7 @@ add_action(
 		require_once BANGLA_FASHION_DIR . '/inc/storefront/home.php';
 		require_once BANGLA_FASHION_DIR . '/inc/storefront/archive.php';
 		require_once BANGLA_FASHION_DIR . '/inc/storefront/search-panel.php';
+		require_once BANGLA_FASHION_DIR . '/inc/storefront/cart-drawer.php';
 	},
 	5
 );
