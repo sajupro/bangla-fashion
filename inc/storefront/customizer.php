@@ -80,6 +80,30 @@ function bangla_fashion_storefront_customize_register( $wp_customize ) {
 		$checkbox
 	);
 	$add(
+		'bf_header_logo',
+		'bangla_fashion_header',
+		array(
+			'label'       => __( 'Header logo', 'bangla-fashion' ),
+			'description' => __( 'Your horizontal logo (symbol with the shop name), shown in the header and footer. Keep it at least 140 px wide on screen. Leave empty to use the Site Identity logo.', 'bangla-fashion' ),
+			'type'        => 'media',
+		),
+		'absint'
+	);
+	$add(
+		'bf_labels',
+		'bangla_fashion_header',
+		array(
+			'label'       => __( 'Storefront labels', 'bangla-fashion' ),
+			'description' => __( 'Language of the theme\'s own buttons and labels in the header, homepage, product cards and footer (Search, Cart, View all, Add to cart and so on). Your own text in these settings is shown as you type it.', 'bangla-fashion' ),
+			'type'        => 'radio',
+			'choices'     => array(
+				'bn' => __( 'Bangla', 'bangla-fashion' ),
+				'en' => __( 'English', 'bangla-fashion' ),
+			),
+		),
+		'bangla_fashion_sanitize_labels'
+	);
+	$add(
 		'bf_announcement',
 		'bangla_fashion_header',
 		array(
@@ -116,6 +140,7 @@ function bangla_fashion_storefront_customize_register( $wp_customize ) {
 	$add( 'bf_promo_text', 'bangla_fashion_home', array( 'label' => __( 'Promo text', 'bangla-fashion' ), 'type' => 'text' ), $text );
 	$add( 'bf_promo_end', 'bangla_fashion_home', array( 'label' => __( 'Promo ends', 'bangla-fashion' ), 'description' => __( 'Shows a countdown, and hides the band once this time has passed. Leave empty for no countdown.', 'bangla-fashion' ), 'type' => 'datetime-local' ), 'bangla_fashion_sanitize_datetime' );
 	$add( 'bf_cats_heading', 'bangla_fashion_home', array( 'label' => __( 'Categories heading', 'bangla-fashion' ), 'type' => 'text' ), $text );
+	$add( 'bf_values_heading', 'bangla_fashion_home', array( 'label' => __( 'Values heading', 'bangla-fashion' ), 'type' => 'text' ), $text );
 	$add( 'bf_tabs_heading', 'bangla_fashion_home', array( 'label' => __( 'Products heading', 'bangla-fashion' ), 'type' => 'text' ), $text );
 	$add( 'bf_look_image', 'bangla_fashion_home', array( 'label' => __( '"Shop the look" photo', 'bangla-fashion' ), 'description' => __( 'A tall photo works best. Without one, the first featured product\'s photo is used.', 'bangla-fashion' ), 'type' => 'media' ), 'absint' );
 	$add( 'bf_look_heading', 'bangla_fashion_home', array( 'label' => __( '"Shop the look" heading', 'bangla-fashion' ), 'type' => 'text' ), $text );
@@ -173,4 +198,12 @@ function bangla_fashion_storefront_customize_register( $wp_customize ) {
 function bangla_fashion_sanitize_datetime( $value ) {
 	$value = trim( (string) $value );
 	return preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $value ) ? $value : '';
+}
+
+/**
+ * @param string $value Raw value.
+ * @return string
+ */
+function bangla_fashion_sanitize_labels( $value ) {
+	return 'bn' === $value ? 'bn' : 'en';
 }

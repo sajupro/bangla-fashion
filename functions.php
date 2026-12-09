@@ -24,6 +24,7 @@ require_once BANGLA_FASHION_DIR . '/inc/footer.php';
 require_once BANGLA_FASHION_DIR . '/inc/whatsapp.php';
 require_once BANGLA_FASHION_DIR . '/inc/updater.php';
 require_once BANGLA_FASHION_DIR . '/inc/storefront/common.php';
+require_once BANGLA_FASHION_DIR . '/inc/storefront/labels.php';
 require_once BANGLA_FASHION_DIR . '/inc/storefront/customizer.php';
 require_once BANGLA_FASHION_DIR . '/inc/storefront/header.php';
 require_once BANGLA_FASHION_DIR . '/inc/storefront/footer.php';

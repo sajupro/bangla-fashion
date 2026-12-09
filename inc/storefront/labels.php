@@ -1,0 +1,148 @@
+<?php
+/**
+ * Bangla storefront labels.
+ *
+ * The brand guidelines put Bangla first. When "Storefront labels" is set
+ * to Bangla, the theme's own storefront strings and WooCommerce's
+ * product-card buttons are shown in Bangla, whatever the site language.
+ * Admin screens keep the site language.
+ *
+ * @package BanglaFashion
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Whether Bangla labels are on for this request.
+ *
+ * @return bool
+ */
+function bangla_fashion_bangla_labels() {
+	return 'bn' === bangla_fashion_option( 'bf_labels' ) && ! is_admin();
+}
+
+/**
+ * English storefront string => Bangla.
+ *
+ * @return array<string, string>
+ */
+function bangla_fashion_label_map() {
+	return array(
+		'%1$d of %2$d'          => '%2$d-এর মধ্যে %1$d',
+		'-%d%%'                 => '%d%% ছাড়',
+		'%s product'            => '%sটি পণ্য',
+		'%s products'           => '%sটি পণ্য',
+		'Account'               => 'অ্যাকাউন্ট',
+		'All products'          => 'সব পণ্য',
+		'Best choice'           => 'সেরা পছন্দ',
+		'Best sellers'          => 'বেশি বিক্রিত',
+		'Cart'                  => 'কার্ট',
+		'Chat on WhatsApp'      => 'হোয়াটসঅ্যাপে কথা বলুন',
+		'Close menu'            => 'মেনু বন্ধ করুন',
+		'Contact us'            => 'যোগাযোগ',
+		'Copied'                => 'কপি হয়েছে',
+		'Days'                  => 'দিন',
+		'Help'                  => 'সহায়তা',
+		'Highlights'            => 'বিশেষ আকর্ষণ',
+		'Hours'                 => 'ঘণ্টা',
+		'Menu'                  => 'মেনু',
+		'Minutes'               => 'মিনিট',
+		'New arrivals'          => 'নতুন এসেছে',
+		'New'                   => 'নতুন',
+		'Next slide'            => 'পরের স্লাইড',
+		'On sale'               => 'ছাড়ে',
+		'Our picks'             => 'আমাদের বাছাই',
+		'Previous slide'        => 'আগের স্লাইড',
+		'Rated %d out of 5'     => '৫-এর মধ্যে %d রেটিং',
+		'Sale'                  => 'ছাড়',
+		'Search for products…'  => 'পণ্য খুঁজুন…',
+		'Search products'       => 'পণ্য খুঁজুন',
+		'Search'                => 'খুঁজুন',
+		'Seconds'               => 'সেকেন্ড',
+		'Shop all'              => 'সব দেখুন',
+		'Shop categories'       => 'পণ্যের ক্যাটাগরি',
+		'Shop'                  => 'কেনাকাটা',
+		'Sign in'               => 'সাইন ইন',
+		'Slide %d'              => 'স্লাইড %d',
+		'Use code'              => 'কোড ব্যবহার করুন',
+		'Verified buyer'        => 'যাচাইকৃত ক্রেতা',
+		'View %s'               => '%s দেখুন',
+		'View all products'     => 'সব পণ্য দেখুন',
+		'View all'              => 'সব দেখুন',
+		'Why shop with us'      => 'কেন আমাদের থেকে কিনবেন',
+		'Order on WhatsApp'     => 'হোয়াটসঅ্যাপে অর্ডার করুন',
+		'Chat with us on WhatsApp' => 'হোয়াটসঅ্যাপে আমাদের সাথে কথা বলুন',
+	);
+}
+
+add_filter( 'gettext_bangla-fashion', 'bangla_fashion_translate_label', 10, 2 );
+add_filter( 'ngettext_bangla-fashion', 'bangla_fashion_translate_plural', 10, 4 );
+
+/**
+ * @param string $translation Translated text.
+ * @param string $text        Original text.
+ * @return string
+ */
+function bangla_fashion_translate_label( $translation, $text ) {
+	if ( ! bangla_fashion_bangla_labels() ) {
+		return $translation;
+	}
+	$map = bangla_fashion_label_map();
+	return isset( $map[ $text ] ) ? $map[ $text ] : $translation;
+}
+
+/**
+ * @param string $translation Translated text.
+ * @param string $single      Singular.
+ * @param string $plural      Plural.
+ * @param int    $number      Count.
+ * @return string
+ */
+function bangla_fashion_translate_plural( $translation, $single, $plural, $number ) {
+	if ( ! bangla_fashion_bangla_labels() ) {
+		return $translation;
+	}
+	$map = bangla_fashion_label_map();
+	$key = 1 === (int) $number ? $single : $plural;
+	return isset( $map[ $key ] ) ? $map[ $key ] : $translation;
+}
+
+add_filter( 'woocommerce_product_add_to_cart_text', 'bangla_fashion_add_to_cart_text', 20, 2 );
+
+/**
+ * Product-card button in Bangla.
+ *
+ * @param string     $text    Button text.
+ * @param WC_Product $product Product.
+ * @return string
+ */
+function bangla_fashion_add_to_cart_text( $text, $product ) {
+	if ( ! bangla_fashion_bangla_labels() || ! $product instanceof WC_Product ) {
+		return $text;
+	}
+	if ( ! $product->is_purchasable() || ! $product->is_in_stock() ) {
+		return 'বিস্তারিত দেখুন';
+	}
+	if ( $product->is_type( 'variable' ) ) {
+		return 'সাইজ/রং বাছুন';
+	}
+	if ( $product->is_type( 'grouped' ) ) {
+		return 'পণ্যগুলো দেখুন';
+	}
+	if ( $product->is_type( 'external' ) ) {
+		return $text;
+	}
+	return 'কার্টে যোগ করুন';
+}
+
+add_filter( 'woocommerce_product_single_add_to_cart_text', 'bangla_fashion_single_add_to_cart_text', 20 );
+
+/**
+ * Product-page button in Bangla.
+ *
+ * @param string $text Button text.
+ * @return string
+ */
+function bangla_fashion_single_add_to_cart_text( $text ) {
+	return bangla_fashion_bangla_labels() ? 'কার্টে যোগ করুন' : $text;
+}

@@ -80,11 +80,35 @@ function bangla_fashion_cart_fragment( $fragments ) {
 }
 
 /**
- * The site logo, or the site name as text.
+ * The shop logo. Uses the "Header logo" from the Customizer (the brand's
+ * horizontal logo), then the Site Identity logo, then the site name. The
+ * logo file is shown as uploaded: never resized out of proportion,
+ * recoloured or retyped.
+ *
+ * @param string $context header or footer.
  */
-function bangla_fashion_logo() {
-	if ( has_custom_logo() ) {
-		the_custom_logo();
+function bangla_fashion_logo( $context = 'header' ) {
+	$id = absint( bangla_fashion_option( 'bf_header_logo' ) );
+	if ( ! $id ) {
+		$id = absint( get_theme_mod( 'custom_logo' ) );
+	}
+	if ( $id && wp_attachment_is_image( $id ) ) {
+		printf(
+			'<a class="bf-logo-link" href="%1$s" rel="home">%2$s</a>',
+			esc_url( home_url( '/' ) ),
+			wp_get_attachment_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
+				$id,
+				'medium_large',
+				false,
+				array(
+					'class'         => 'bf-logo-img',
+					'alt'           => get_bloginfo( 'name' ),
+					'loading'       => 'header' === $context ? 'eager' : 'lazy',
+					'fetchpriority' => 'header' === $context ? 'high' : 'auto',
+					'sizes'         => '240px',
+				)
+			)
+		);
 		return;
 	}
 	printf(

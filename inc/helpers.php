@@ -37,6 +37,8 @@ function bangla_fashion_storefront_defaults() {
 	$defaults = array(
 		// Header.
 		'bf_sf_header'        => true,
+		'bf_header_logo'      => 0,
+		'bf_labels'           => 'en',
 		'bf_announcement'     => __( 'Cash on delivery all over Bangladesh', 'bangla-fashion' ),
 		'bf_topbar_phone'     => '',
 		// Homepage.
@@ -47,6 +49,7 @@ function bangla_fashion_storefront_defaults() {
 		'bf_promo_end'        => '',
 		'bf_tabs_heading'     => __( 'Our latest collection', 'bangla-fashion' ),
 		'bf_cats_heading'     => __( 'Shop by category', 'bangla-fashion' ),
+		'bf_values_heading'   => __( 'Quality cloth, honest prices and care you can trust', 'bangla-fashion' ),
 		'bf_look_image'       => 0,
 		'bf_look_heading'     => __( 'Shop the look', 'bangla-fashion' ),
 		'bf_look_text'        => __( 'Pieces our customers keep coming back for, picked to wear together.', 'bangla-fashion' ),

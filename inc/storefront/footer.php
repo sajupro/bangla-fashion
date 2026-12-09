@@ -169,7 +169,7 @@ function bangla_fashion_footer() {
 
 		<div class="bf-wrap bf-footer__grid">
 			<div class="bf-footer__col bf-footer__brand">
-				<div class="bf-logo bf-logo--footer"><?php bangla_fashion_logo(); ?></div>
+				<div class="bf-logo bf-logo--footer"><?php bangla_fashion_logo( 'footer' ); ?></div>
 				<?php if ( '' !== $about ) : ?>
 					<p><?php echo esc_html( $about ); ?></p>
 				<?php endif; ?>
