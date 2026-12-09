@@ -2152,7 +2152,17 @@ body.bf-storefront {
 	cursor: pointer;
 }
 
-/* Five-column archive grid; cards on a soft photo background. */
+/* Five-column archive grid; cards on a soft photo background, no
+ * button (the card opens the product, as in the reference layout). */
+.bf-storefront ul.products.columns-5 li.product .button,
+.bf-storefront ul.products.columns-5 li.product .added_to_cart {
+	display: none;
+}
+
+.bf-storefront ul.products.columns-5 li.product .price {
+	margin-bottom: 0;
+}
+
 .bf-storefront ul.products.columns-5 li.product .bf-card-media {
 	background: var(--bf-cream);
 }
