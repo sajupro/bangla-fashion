@@ -18,7 +18,9 @@ defined( 'ABSPATH' ) || exit;
  * @return bool
  */
 function bangla_fashion_bangla_labels() {
-	return 'bn' === bangla_fashion_option( 'bf_labels' ) && ! is_admin();
+	// Read the theme mod directly: bangla_fashion_option() builds the
+	// translated defaults, which would call this filter again.
+	return ! is_admin() && 'bn' === get_theme_mod( 'bf_labels', 'en' );
 }
 
 /**
