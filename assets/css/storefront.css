@@ -2495,3 +2495,64 @@ body.bf-storefront {
 		display: none;
 	}
 }
+
+.bf-search__clear {
+	flex: none;
+	padding: 0 0.6em;
+	border: 0;
+	background: none;
+	color: var(--bf-ink);
+	font-size: 0.85rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.bf-search__clear[hidden] {
+	display: none;
+}
+
+.bf-search__clear:hover {
+	color: var(--bf-red);
+}
+
+.bf-search-panel__live[hidden],
+.bf-search-panel__default[hidden] {
+	display: none;
+}
+
+.bf-search-panel.is-loading .bf-search-panel__inner {
+	opacity: 0.6;
+}
+
+.bf-search-panel__all {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	margin-top: 28px;
+}
+
+.bf-search-panel__empty {
+	margin: 0;
+	color: var(--bf-muted);
+}
+
+.bf-suggestion {
+	display: flex !important;
+	align-items: center;
+	gap: 0.6em;
+}
+
+/* Dim the page behind the open search panel. */
+.bf-search-open body::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 90;
+	background: rgba(61, 61, 59, 0.5);
+}
+
+@media (max-width: 900px) {
+	.bf-search-open body::after {
+		display: none;
+	}
+}

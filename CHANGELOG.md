@@ -8,6 +8,7 @@ All notable changes to this theme are listed here. Versions follow [Semantic Ver
 - Toolbar: Filter button and product count on the left, "Sort by" pill on the right.
 - Filter drawer: category, price range, colour and size (with colour dots) and "On sale", using WooCommerce's own filter links.
 - Search panel: clicking the header search outlines it, adds a close button and drops a panel under the header with the most popular products and keywords (Customize → Bangla Fashion → Header → Popular search keywords).
+- Live search: results appear while typing (related products, "See all results" button and suggestions), with a Clear button in the field and a dimmed page behind the panel.
 - Sort options in Bangla when Bangla labels are on.
 - Product cards: small uppercase category label and colour swatches (up to four, then +N).
 

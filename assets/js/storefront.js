@@ -73,6 +73,79 @@
 			document.documentElement.classList.remove( 'bf-search-open' );
 		};
 		searchBox.addEventListener( 'focusin', showSearch );
+
+		/* Live results while typing. */
+		var input = searchBox.querySelector( 'input[type="search"]' );
+		var catSelect = searchBox.querySelector( 'select[name="product_cat"]' );
+		var clearBtn = searchBox.querySelector( '[data-bf-search-clear]' );
+		var live = searchPanel.querySelector( '.bf-search-panel__live' );
+		var fallback = searchPanel.querySelector( '.bf-search-panel__default' );
+		var endpoint = searchPanel.getAttribute( 'data-bf-endpoint' );
+		var timer = null;
+		var lastQuery = '';
+		var showDefault = function () {
+			lastQuery = '';
+			if ( live ) {
+				live.hidden = true;
+				live.innerHTML = '';
+			}
+			if ( fallback ) {
+				fallback.hidden = false;
+			}
+		};
+		var runSearch = function () {
+			var q = input.value.trim();
+			var key = q + '|' + ( catSelect ? catSelect.value : '' );
+			if ( clearBtn ) {
+				clearBtn.hidden = '' === input.value;
+			}
+			if ( q.length < 2 ) {
+				showDefault();
+				return;
+			}
+			if ( key === lastQuery || ! endpoint || ! live ) {
+				return;
+			}
+			lastQuery = key;
+			var url = endpoint + ( endpoint.indexOf( '?' ) > -1 ? '&' : '?' ) + 'q=' + encodeURIComponent( q ) + ( catSelect && catSelect.value ? '&cat=' + encodeURIComponent( catSelect.value ) : '' );
+			searchPanel.classList.add( 'is-loading' );
+			fetch( url, { credentials: 'same-origin' } )
+				.then( function ( r ) {
+					return r.json();
+				} )
+				.then( function ( data ) {
+					if ( key !== lastQuery || ! data || ! data.html ) {
+						return;
+					}
+					live.innerHTML = data.html;
+					live.hidden = false;
+					if ( fallback ) {
+						fallback.hidden = true;
+					}
+				} )
+				.catch( function () {} )
+				.then( function () {
+					searchPanel.classList.remove( 'is-loading' );
+				} );
+		};
+		if ( input ) {
+			input.addEventListener( 'input', function () {
+				window.clearTimeout( timer );
+				timer = window.setTimeout( runSearch, 250 );
+			} );
+			if ( catSelect ) {
+				catSelect.addEventListener( 'change', runSearch );
+			}
+			if ( clearBtn ) {
+				clearBtn.hidden = '' === input.value;
+				clearBtn.addEventListener( 'click', function () {
+					input.value = '';
+					clearBtn.hidden = true;
+					showDefault();
+					input.focus();
+				} );
+			}
+		}
 		if ( searchClose ) {
 			searchClose.addEventListener( 'click', hideSearch );
 		}

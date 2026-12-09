@@ -92,6 +92,10 @@ function bangla_fashion_label_map() {
 		'Most searched products' => 'সবচেয়ে বেশি খোঁজা পণ্য',
 		'Most searched keywords' => 'জনপ্রিয় খোঁজ',
 		'Close search'          => 'খোঁজ বন্ধ করুন',
+		'Related products'      => 'সম্পর্কিত পণ্য',
+		'See all results for "%s"' => '"%s"-এর সব ফলাফল দেখুন',
+		'No products found. Try another word.' => 'কোনো পণ্য পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।',
+		'Suggestions'           => 'পরামর্শ',
 		'Chat with us on WhatsApp' => 'হোয়াটসঅ্যাপে আমাদের সাথে কথা বলুন',
 	);
 }

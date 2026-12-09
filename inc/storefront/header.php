@@ -235,6 +235,7 @@ function bangla_fashion_search_form( $id ) {
 		<?php endif; ?>
 		<label class="screen-reader-text" for="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Search products', 'bangla-fashion' ); ?></label>
 		<input type="search" id="<?php echo esc_attr( $id ); ?>" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php esc_attr_e( 'What are you looking for?', 'bangla-fashion' ); ?>" autocomplete="off">
+		<button type="button" class="bf-search__clear" data-bf-search-clear hidden><?php esc_html_e( 'Clear', 'bangla-fashion' ); ?></button>
 		<input type="hidden" name="post_type" value="product">
 		<button type="submit" aria-label="<?php esc_attr_e( 'Search', 'bangla-fashion' ); ?>"><?php echo bangla_fashion_icon( 'search', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></button>
 	</form>
