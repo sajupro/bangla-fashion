@@ -3167,3 +3167,19 @@ body.bf-storefront {
 	border-color: var(--bf-line);
 	background: var(--bf-blush);
 }
+
+@media (max-width: 900px) {
+	/* Phone sticky header: same icon row and search, logo stays small. */
+	.bf-stuck .bf-header__main {
+		min-height: 64px;
+	}
+
+	.bf-stuck .bf-logo img,
+	.bf-stuck .bf-logo .custom-logo {
+		height: 42px;
+	}
+
+	.bf-stuck .bf-header .bf-menu-toggle {
+		margin-right: 0;
+	}
+}
