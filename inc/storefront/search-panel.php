@@ -131,10 +131,44 @@ function bangla_fashion_search_card( $item ) {
 			<span class="bf-sp-card__title"><?php echo esc_html( $item->get_name() ); ?></span>
 			<span class="bf-sp-card__price price"><?php echo wp_kses_post( $item->get_price_html() ); ?></span>
 		</a>
-		<?php bangla_fashion_card_swatches(); ?>
+		<?php
+		bangla_fashion_search_quick_add( $item );
+		bangla_fashion_card_swatches();
+		?>
 	</li>
 	<?php
 	$product = $saved; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+}
+
+/**
+ * Round bag button on a search card: adds simple products straight to the
+ * cart (WooCommerce AJAX, which opens the cart drawer), links others.
+ *
+ * @param WC_Product $item Product.
+ */
+function bangla_fashion_search_quick_add( $item ) {
+	$label = sprintf(
+		/* translators: %s: product name. */
+		__( 'Add %s to cart', 'bangla-fashion' ),
+		$item->get_name()
+	);
+	if ( $item->is_type( 'simple' ) && $item->is_purchasable() && $item->is_in_stock() ) {
+		printf(
+			'<a class="bf-sp-quick add_to_cart_button ajax_add_to_cart" href="%1$s" data-quantity="1" data-product_id="%2$d" data-product_sku="%3$s" aria-label="%4$s" rel="nofollow">%5$s</a>',
+			esc_url( $item->add_to_cart_url() ),
+			absint( $item->get_id() ),
+			esc_attr( $item->get_sku() ),
+			esc_attr( $label ),
+			bangla_fashion_icon( 'bag', 20 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+		);
+		return;
+	}
+	printf(
+		'<a class="bf-sp-quick" href="%1$s" aria-label="%2$s">%3$s</a>',
+		esc_url( $item->get_permalink() ),
+		esc_attr( $label ),
+		bangla_fashion_icon( 'bag', 20 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+	);
 }
 
 add_action( 'rest_api_init', 'bangla_fashion_search_route' );
@@ -214,6 +248,17 @@ function bangla_fashion_live_search( $request ) {
 		$suggestions[] = $item->get_name();
 	}
 	$suggestions = array_slice( array_unique( $suggestions ), 0, 6 );
+	$collections = get_terms(
+		array(
+			'taxonomy'   => 'product_cat',
+			'name__like' => $q,
+			'hide_empty' => true,
+			'number'     => 4,
+		)
+	);
+	if ( is_wp_error( $collections ) ) {
+		$collections = array();
+	}
 	$all_url     = add_query_arg(
 		array_filter(
 			array(
@@ -255,6 +300,14 @@ function bangla_fashion_live_search( $request ) {
 				<li><a class="bf-suggestion" href="<?php echo esc_url( add_query_arg( array( 's' => $word, 'post_type' => 'product' ), home_url( '/' ) ) ); ?>"><?php echo bangla_fashion_icon( 'search', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span><?php echo esc_html( $word ); ?></span></a></li>
 			<?php endforeach; ?>
 		</ul>
+		<?php if ( $collections ) : ?>
+			<h2 class="bf-search-panel__title"><?php esc_html_e( 'Collections', 'bangla-fashion' ); ?></h2>
+			<ul>
+				<?php foreach ( $collections as $term ) : ?>
+					<li><a href="<?php echo esc_url( get_term_link( $term ) ); ?>"><?php echo esc_html( $term->name ); ?></a></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
 	</div>
 	<?php
 	$response = new WP_REST_Response( array( 'html' => ob_get_clean() ) );

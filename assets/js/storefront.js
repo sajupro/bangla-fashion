@@ -57,7 +57,10 @@
 		var desktop = window.matchMedia( '(min-width: 901px)' );
 		var showSearch = function () {
 			if ( ! desktop.matches ) {
-				return;
+				var head = document.querySelector( '.bf-header' );
+				if ( head ) {
+					document.documentElement.style.setProperty( '--bf-sp-top', Math.max( 0, head.getBoundingClientRect().bottom ) + 'px' );
+				}
 			}
 			searchPanel.hidden = false;
 			if ( searchClose ) {
