@@ -8,6 +8,7 @@ A GeneratePress child theme for WooCommerce fashion and clothing stores in Bangl
 
 | Feature | What it does |
 | --- | --- |
+| **Storefront design** | A fashion-shop header (announcement bar, product search, account, cart count, category bar, phone drawer), a homepage built from your products (hero slides, promo code countdown, category tiles, product tabs, benefits, "Shop the look", reviews, WhatsApp help band), product cards with sale-percentage badges and hover photos, and a full footer. Header, homepage and footer can each be switched off. |
 | **Bangla font, hosted locally** | Noto Sans Bengali (variable weight, SIL OFL) with clear Bangla numerals and the ৳ sign. No requests to Google. Line height and spacing suit Bengali script. Also used in the block editor. |
 | **Checkout for Bangladesh** | One "Full name" field, District (all 64) before Area/Thana, a "Full address" line, and no company, second address line or postcode. Works with both the block Checkout and the classic shortcode checkout. |
 | **Mobile number check** | Accepts `01XXXXXXXXX`, `+8801XXXXXXXXX`, spaces, dashes and Bangla digits, rejects anything else, and saves the number as `01XXXXXXXXX`. Applies only to Bangladesh billing addresses. |
@@ -21,6 +22,15 @@ A GeneratePress child theme for WooCommerce fashion and clothing stores in Bangl
 | **Updates from GitHub** | New releases appear under Dashboard → Updates like any other theme. No token or extra plugin needed. |
 
 All settings are under **Appearance → Customize → Bangla Fashion**.
+
+### Setting up the storefront
+
+- **Homepage**: set a static front page under **Settings → Reading** (any page; its content is replaced by the storefront sections while **Use the Bangla Fashion homepage** is on).
+- **Hero slides**: **Customize → Bangla Fashion → Homepage: hero slides**. Up to three slides, each with a photo, heading, text and button. A slide without a photo shows a collage of your product photos.
+- **Category bar**: shows your product categories automatically. To choose the links yourself, assign a menu to **Category bar (Bangla Fashion header)** under **Appearance → Menus**; its sub-items open as dropdowns.
+- **Footer columns**: automatic too, or assign menus to **Footer: Shop column** and **Footer: Help column**.
+- **Badges**: sale products show their discount (`-25%`), featured products show **Best choice**, and products added in the last 30 days show **New** (change or turn off under **Homepage**).
+- Category photos come from each category's thumbnail, or else its newest product.
 
 ## Requirements
 
@@ -68,11 +78,15 @@ inc/
   customizer.php              Appearance → Customize → Bangla Fashion
   setup.php, fonts.php        Stylesheet and self-hosted font
   footer.php, whatsapp.php    Footer text, WhatsApp buttons
+  storefront/                 Header, footer, homepage sections, product cards, their Customizer settings
   updater.php                 Updates from GitHub releases
   woocommerce/                Checkout, districts, prices, product tabs, delivery zones
 assets/
-  css/theme.css               All front-end styles
+  css/theme.css               Bangla typography, checkout, WhatsApp styles
+  css/storefront.css          Storefront design (colours are custom properties in :root)
   js/whatsapp.js              Adds the chosen size/colour to the WhatsApp message
+  js/storefront.js            Menu drawer, hero slider, product tabs, countdown
+templates/home.php            Storefront homepage template
   fonts/                      Noto Sans Bengali subsets + OFL licence
 tests/feature-tests.php       Feature tests (not included in the release ZIP)
 ```

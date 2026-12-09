@@ -23,6 +23,10 @@ require_once BANGLA_FASHION_DIR . '/inc/fonts.php';
 require_once BANGLA_FASHION_DIR . '/inc/footer.php';
 require_once BANGLA_FASHION_DIR . '/inc/whatsapp.php';
 require_once BANGLA_FASHION_DIR . '/inc/updater.php';
+require_once BANGLA_FASHION_DIR . '/inc/storefront/common.php';
+require_once BANGLA_FASHION_DIR . '/inc/storefront/customizer.php';
+require_once BANGLA_FASHION_DIR . '/inc/storefront/header.php';
+require_once BANGLA_FASHION_DIR . '/inc/storefront/footer.php';
 
 /**
  * WooCommerce features load only when WooCommerce is active, so the theme
@@ -39,6 +43,8 @@ add_action(
 		require_once BANGLA_FASHION_DIR . '/inc/woocommerce/prices.php';
 		require_once BANGLA_FASHION_DIR . '/inc/woocommerce/product.php';
 		require_once BANGLA_FASHION_DIR . '/inc/woocommerce/delivery-zones.php';
+		require_once BANGLA_FASHION_DIR . '/inc/storefront/products.php';
+		require_once BANGLA_FASHION_DIR . '/inc/storefront/home.php';
 	},
 	5
 );
