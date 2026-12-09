@@ -54,6 +54,21 @@ function bangla_fashion_icon( $name, $size = 22 ) {
 }
 
 /**
+ * Cloth drape: three folds in blush, coral and red, as on the brand's
+ * Facebook cover. Colours come from CSS (Global Colors).
+ *
+ * @param string $side left or right.
+ * @return string
+ */
+function bangla_fashion_drape( $side = 'left' ) {
+	return '<svg class="bf-drape bf-drape--' . esc_attr( $side ) . '" viewBox="0 0 120 600" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+		. '<path class="bf-drape__fold-1" d="M0 0h120c-20 170 30 320-5 470-15 70 10 115 5 130H0z"/>'
+		. '<path class="bf-drape__fold-2" d="M0 0h96c-30 160 30 310-10 460-15 70 10 120 18 140H0z"/>'
+		. '<path class="bf-drape__fold-3" d="M0 0h66c-30 150 30 300-10 450-20 80 10 130 20 150H0z"/>'
+		. '</svg>';
+}
+
+/**
  * Whether a storefront part is switched on.
  *
  * @param string $part header, home or footer.

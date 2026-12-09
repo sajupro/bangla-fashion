@@ -1,7 +1,7 @@
 <?php
 /**
- * Storefront homepage sections: hero slider, promo code countdown,
- * category tiles, tabbed product grid, benefits, "shop the look",
+ * Storefront homepage sections, in the order of a modern fashion store:
+ * hero grid banner, collection list, promo code countdown, tabbed product grid, benefits, "shop the look",
  * customer reviews and a WhatsApp help band. Each section hides itself
  * when it has nothing to show.
  *
@@ -33,11 +33,11 @@ function bangla_fashion_home_sections() {
 		'bangla_fashion_home_sections',
 		array(
 			'bangla_fashion_home_hero',
-			'bangla_fashion_home_promo',
 			'bangla_fashion_home_categories',
+			'bangla_fashion_home_promo',
 			'bangla_fashion_home_products',
-			'bangla_fashion_home_benefits',
 			'bangla_fashion_home_look',
+			'bangla_fashion_home_benefits',
 			'bangla_fashion_home_reviews',
 			'bangla_fashion_home_help',
 		)
@@ -171,83 +171,82 @@ function bangla_fashion_hero_slides() {
 }
 
 /**
- * Hero: one or more slides, each a headline beside a large photo. Without
- * a photo, the slide shows a collage of the shop's own product photos.
+ * Hero grid banner: the first slide is a large photo tile, the next two
+ * sit beside it. Missing tiles are filled with product categories that
+ * have a photo, and a tile without a photo uses a product photo.
  */
 function bangla_fashion_home_hero() {
-	$slides = bangla_fashion_hero_slides();
-	if ( ! $slides ) {
-		return;
-	}
-	$collage = array();
-	foreach ( $slides as $slide ) {
-		if ( ! $slide['image'] ) {
-			$featured = bangla_fashion_home_query( 'featured', 3 );
-			$collage  = count( $featured ) >= 3 ? $featured : bangla_fashion_home_query( 'new', 3 );
-			break;
+	$tiles = bangla_fashion_hero_slides();
+	if ( count( $tiles ) < 3 ) {
+		foreach ( bangla_fashion_nav_categories( 6 ) as $term ) {
+			$image = bangla_fashion_category_image_id( $term );
+			if ( ! $image ) {
+				continue;
+			}
+			$tiles[] = array(
+				'image'   => $image,
+				'heading' => $term->name,
+				'text'    => '',
+				'button'  => __( 'Shop now', 'bangla-fashion' ),
+				'link'    => get_term_link( $term ),
+			);
+			if ( count( $tiles ) >= 3 ) {
+				break;
+			}
 		}
 	}
-	$count = count( $slides );
+	if ( ! $tiles ) {
+		return;
+	}
+	$fill = bangla_fashion_home_query( 'featured', 3 );
+	if ( count( $fill ) < 3 ) {
+		$fill = bangla_fashion_home_query( 'new', 3 );
+	}
+	$tiles = array_slice( $tiles, 0, 3 );
 	?>
-	<section class="bf-hero" aria-roledescription="<?php esc_attr_e( 'carousel', 'bangla-fashion' ); ?>" aria-label="<?php esc_attr_e( 'Highlights', 'bangla-fashion' ); ?>" data-bf-slider>
-		<div class="bf-hero__track" data-bf-track>
-			<?php foreach ( $slides as $i => $slide ) : ?>
-				<div class="bf-hero__slide<?php echo $slide['image'] ? '' : ' bf-hero__slide--collage'; ?>" role="group" aria-roledescription="<?php esc_attr_e( 'slide', 'bangla-fashion' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: slide number, 2: number of slides. */ __( '%1$d of %2$d', 'bangla-fashion' ), $i + 1, $count ) ); ?>">
-					<div class="bf-hero__text">
-						<?php if ( '' !== $slide['heading'] ) : ?>
+	<section class="bf-hero bf-hero--<?php echo (int) count( $tiles ); ?>" aria-label="<?php esc_attr_e( 'Highlights', 'bangla-fashion' ); ?>">
+		<div class="bf-wrap bf-hero__grid">
+			<?php foreach ( $tiles as $i => $tile ) : ?>
+				<?php
+				$image = $tile['image'];
+				if ( ! $image && isset( $fill[ $i ] ) ) {
+					$image = (int) $fill[ $i ]->get_image_id();
+				}
+				?>
+				<a class="bf-hero__tile<?php echo 0 === $i ? ' bf-hero__tile--main' : ''; ?>" href="<?php echo esc_url( is_string( $tile['link'] ) ? $tile['link'] : bangla_fashion_shop_url() ); ?>">
+					<?php
+					if ( $image ) {
+						echo wp_get_attachment_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
+							$image,
+							'full',
+							false,
+							array(
+								'class'         => 'bf-hero__img',
+								'loading'       => 0 === $i ? 'eager' : 'lazy',
+								'fetchpriority' => 0 === $i ? 'high' : 'auto',
+								'sizes'         => 0 === $i ? '(max-width: 768px) 100vw, 50vw' : '(max-width: 768px) 100vw, 50vw',
+							)
+						);
+					}
+					?>
+					<span class="bf-hero__content">
+						<?php if ( '' !== $tile['text'] ) : ?>
+							<span class="bf-hero__sub"><?php echo esc_html( $tile['text'] ); ?></span>
+						<?php endif; ?>
+						<?php if ( '' !== $tile['heading'] ) : ?>
 							<?php if ( 0 === $i ) : ?>
-								<h1 class="bf-hero__title"><?php echo esc_html( $slide['heading'] ); ?></h1>
+								<h1 class="bf-hero__title"><?php echo esc_html( $tile['heading'] ); ?></h1>
 							<?php else : ?>
-								<h2 class="bf-hero__title"><?php echo esc_html( $slide['heading'] ); ?></h2>
+								<h2 class="bf-hero__title"><?php echo esc_html( $tile['heading'] ); ?></h2>
 							<?php endif; ?>
 						<?php endif; ?>
-						<?php if ( '' !== $slide['text'] ) : ?>
-							<p class="bf-hero__lead"><?php echo esc_html( $slide['text'] ); ?></p>
+						<?php if ( '' !== $tile['button'] ) : ?>
+							<span class="bf-button bf-button--light"><?php echo esc_html( $tile['button'] ); ?></span>
 						<?php endif; ?>
-						<?php if ( '' !== $slide['button'] ) : ?>
-							<a class="bf-button" href="<?php echo esc_url( $slide['link'] ); ?>"><?php echo esc_html( $slide['button'] ); ?></a>
-						<?php endif; ?>
-					</div>
-					<div class="bf-hero__media">
-						<?php
-						if ( $slide['image'] ) {
-							echo wp_get_attachment_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
-								$slide['image'],
-								'full',
-								false,
-								array(
-									'class'         => 'bf-hero__img',
-									'loading'       => 0 === $i ? 'eager' : 'lazy',
-									'fetchpriority' => 0 === $i ? 'high' : 'auto',
-									'sizes'         => '(max-width: 768px) 100vw, 60vw',
-								)
-							);
-						} else {
-							foreach ( $collage as $k => $item ) {
-								printf(
-									'<a class="bf-collage__item bf-collage__item--%1$d" href="%2$s" tabindex="-1">%3$s</a>',
-									(int) $k + 1,
-									esc_url( $item->get_permalink() ),
-									$item->get_image( 'woocommerce_single', array( 'loading' => 0 === $i && 0 === $k ? 'eager' : 'lazy' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
-								);
-							}
-						}
-						?>
-					</div>
-				</div>
+					</span>
+				</a>
 			<?php endforeach; ?>
 		</div>
-		<?php if ( $count > 1 ) : ?>
-			<div class="bf-hero__controls">
-				<button type="button" class="bf-round-button" data-bf-prev><?php echo bangla_fashion_icon( 'prev', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span class="screen-reader-text"><?php esc_html_e( 'Previous slide', 'bangla-fashion' ); ?></span></button>
-				<div class="bf-hero__dots">
-					<?php for ( $i = 0; $i < $count; $i++ ) : ?>
-						<button type="button" class="bf-dot" data-bf-dot="<?php echo (int) $i; ?>" aria-current="<?php echo 0 === $i ? 'true' : 'false'; ?>"><span class="screen-reader-text"><?php echo esc_html( sprintf( /* translators: %d: slide number. */ __( 'Slide %d', 'bangla-fashion' ), $i + 1 ) ); ?></span></button>
-					<?php endfor; ?>
-				</div>
-				<button type="button" class="bf-round-button" data-bf-next><?php echo bangla_fashion_icon( 'next', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span class="screen-reader-text"><?php esc_html_e( 'Next slide', 'bangla-fashion' ); ?></span></button>
-			</div>
-		<?php endif; ?>
 	</section>
 	<?php
 }
@@ -311,11 +310,10 @@ function bangla_fashion_home_promo() {
 }
 
 /**
- * Category tiles: the first category gets a tall tile, the rest fill in
- * beside it.
+ * Collection list: a row of category cards, photo on top and name below.
  */
 function bangla_fashion_home_categories() {
-	$terms = bangla_fashion_nav_categories( 5 );
+	$terms = bangla_fashion_nav_categories( 6 );
 	if ( count( $terms ) < 2 ) {
 		return;
 	}
@@ -323,8 +321,8 @@ function bangla_fashion_home_categories() {
 	?>
 	<section class="bf-section bf-cats" aria-labelledby="bf-cats-title">
 		<div class="bf-wrap">
-			<?php bangla_fashion_section_head( $heading, '', 'bf-cats-title' ); ?>
-			<ul class="bf-cats__grid bf-cats__grid--<?php echo (int) count( $terms ); ?>">
+			<?php bangla_fashion_section_head( $heading, bangla_fashion_shop_url(), 'bf-cats-title' ); ?>
+			<ul class="bf-cats__list">
 				<?php foreach ( $terms as $term ) : ?>
 					<?php
 					$image = bangla_fashion_category_image_id( $term );
@@ -335,17 +333,17 @@ function bangla_fashion_home_categories() {
 						$count_text = bangla_fashion_to_bangla_digits( $count_text );
 					}
 					?>
-					<li class="bf-cat-tile">
+					<li class="bf-cat-card">
 						<a href="<?php echo esc_url( get_term_link( $term ) ); ?>">
-							<?php
-							if ( $image ) {
-								echo wp_get_attachment_image( $image, 'woocommerce_single', false, array( 'class' => 'bf-cat-tile__img', 'loading' => 'lazy' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
-							}
-							?>
-							<span class="bf-cat-tile__body">
-								<span class="bf-cat-tile__name"><?php echo esc_html( $term->name ); ?></span>
-								<span class="bf-cat-tile__count"><?php echo esc_html( $count_text ); ?></span>
+							<span class="bf-cat-card__media">
+								<?php
+								if ( $image ) {
+									echo wp_get_attachment_image( $image, 'woocommerce_single', false, array( 'class' => 'bf-cat-card__img', 'loading' => 'lazy' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
+								}
+								?>
 							</span>
+							<span class="bf-cat-card__name"><?php echo esc_html( $term->name ); ?></span>
+							<span class="bf-cat-card__count"><?php echo esc_html( $count_text ); ?></span>
 						</a>
 					</li>
 				<?php endforeach; ?>
@@ -406,28 +404,32 @@ function bangla_fashion_home_products() {
 }
 
 /**
- * Benefits strip.
+ * Values: a heading on the left and the shop's promises beside it.
  */
 function bangla_fashion_home_benefits() {
 	$values = bangla_fashion_values();
 	if ( ! $values ) {
 		return;
 	}
+	$heading = trim( (string) bangla_fashion_option( 'bf_values_heading' ) );
 	?>
-	<section class="bf-benefits" aria-label="<?php esc_attr_e( 'Why shop with us', 'bangla-fashion' ); ?>">
-		<ul class="bf-wrap bf-benefits__list">
-			<?php foreach ( $values as $item ) : ?>
-				<li class="bf-benefit">
-					<?php echo bangla_fashion_icon( $item['icon'], 30 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
-					<div>
-						<strong><?php echo esc_html( $item['title'] ); ?></strong>
+	<section class="bf-section bf-values" aria-label="<?php esc_attr_e( 'Why shop with us', 'bangla-fashion' ); ?>">
+		<div class="bf-wrap bf-values__inner">
+			<?php if ( '' !== $heading ) : ?>
+				<h2 class="bf-values__title"><?php echo esc_html( $heading ); ?></h2>
+			<?php endif; ?>
+			<ul class="bf-values__list">
+				<?php foreach ( $values as $item ) : ?>
+					<li class="bf-value">
+						<span class="bf-value__icon"><?php echo bangla_fashion_icon( $item['icon'], 32 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
+						<strong class="bf-value__title"><?php echo esc_html( $item['title'] ); ?></strong>
 						<?php if ( '' !== $item['text'] ) : ?>
-							<span><?php echo esc_html( $item['text'] ); ?></span>
+							<span class="bf-value__text"><?php echo esc_html( $item['text'] ); ?></span>
 						<?php endif; ?>
-					</div>
-				</li>
-			<?php endforeach; ?>
-		</ul>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
 	</section>
 	<?php
 }
@@ -555,6 +557,7 @@ function bangla_fashion_home_help() {
 	$text    = trim( (string) bangla_fashion_option( 'bf_help_text' ) );
 	?>
 	<section class="bf-help">
+		<?php echo bangla_fashion_drape( 'left' ) . bangla_fashion_drape( 'right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 		<div class="bf-wrap bf-help__inner">
 			<div>
 				<h2 class="bf-help__title"><?php echo esc_html( $heading ); ?></h2>
@@ -562,7 +565,7 @@ function bangla_fashion_home_help() {
 					<p><?php echo esc_html( $text ); ?></p>
 				<?php endif; ?>
 			</div>
-			<a class="bf-button bf-button--light" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"><?php echo bangla_fashion_icon( 'chat', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span><?php esc_html_e( 'Chat on WhatsApp', 'bangla-fashion' ); ?></span></a>
+			<a class="bf-button" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"><?php echo bangla_fashion_icon( 'chat', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span><?php esc_html_e( 'Chat on WhatsApp', 'bangla-fashion' ); ?></span></a>
 		</div>
 	</section>
 	<?php

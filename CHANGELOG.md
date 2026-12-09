@@ -2,6 +2,16 @@
 
 All notable changes to this theme are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.3.0 — 2026-12-09
+
+Nisha Cloth Store brand and a closer storefront layout.
+
+- Colours and fonts now come from GeneratePress Global Colors and Typography (Customizer), so the whole site shares one palette: Nisha Red, Charcoal, Coral, Blush and Cream.
+- New three-row header: dark top bar (links, announcement, social icons); logo, pill search with a category picker, "Find our store", sign in and a round cart with a count badge; category menu with dropdowns and a highlighted sale link (shows products on sale). New settings: header logo, store link, sale link text and a Top bar links menu.
+- Homepage: hero grid banner (one large photo tile and two beside it, text on the photo), a row of category cards, promo band as a rounded panel, product tabs with underline style, "Shop the look", a values section with heading, reviews and a WhatsApp band with the brand's cloth drapes.
+- Store labels in Bangla or English (Bangla Fashion → Header → Labels), including Bangla add-to-cart buttons.
+- Wider page (1600px) and tighter section spacing.
+
 ## 0.2.0 — 2026-12-09
 
 Storefront design.
