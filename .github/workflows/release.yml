@@ -1,0 +1,66 @@
+# Builds bangla-fashion.zip and attaches it to a GitHub release.
+#
+# To release: bump "Version:" in style.css, update CHANGELOG.md, commit,
+# then publish a release with the tag v<version> (for example v0.1.1).
+# Sites running the theme see the update within 12 hours, or straight
+# away after "Check again" on Dashboard → Updates.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout cannot fetch SHA-256 repositories (this one is), so
+      # fetch the release tag with plain git instead.
+      - name: Check out the release tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          git fetch -q --depth 1 origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          git checkout -q "refs/tags/${TAG}"
+          git log -1 --oneline
+
+      - name: Check that the tag matches the theme version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          tag="$TAG"
+          version="$(sed -n 's/^Version:[[:space:]]*//p' style.css | tr -d '[:space:]')"
+          echo "Tag: $tag  Theme version: $version"
+          if [ "${tag#v}" != "$version" ]; then
+            echo "::error::Release tag $tag does not match Version: $version in style.css"
+            exit 1
+          fi
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          tools: none
+
+      - name: Lint PHP
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Build bangla-fashion.zip
+        run: |
+          # Files marked export-ignore in .gitattributes are left out.
+          git archive --format=zip --prefix=bangla-fashion/ -o bangla-fashion.zip HEAD
+          unzip -l bangla-fashion.zip
+
+      - name: Attach the ZIP to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: gh release upload "$TAG" bangla-fashion.zip --clobber --repo "$REPO"

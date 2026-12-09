@@ -1,0 +1,279 @@
+/**
+ * Bangla Fashion: theme styles.
+ *
+ * Kept small on purpose: colours, fonts sizes and spacing still come from
+ * GeneratePress's Customizer settings. This file adds what Bangla text and a
+ * clothing shop need on top of that.
+ */
+
+/* ---------------------------------------------------------------------
+ * Bangla typography
+ * Bengali script has tall stacked conjuncts and a head line (matra), so it
+ * needs more line height than Latin text, and letter-spacing breaks
+ * conjuncts apart.
+ * ------------------------------------------------------------------- */
+
+:root {
+	--bf-line-height: 1.75;
+	--bf-heading-line-height: 1.4;
+	--bf-radius: 6px;
+	--bf-whatsapp: #128c3f;
+	--bf-whatsapp-hover: #0e6f32;
+}
+
+body {
+	line-height: var(--bf-line-height);
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6,
+.entry-title,
+.woocommerce-loop-product__title,
+.product_title {
+	line-height: var(--bf-heading-line-height);
+}
+
+:lang(bn),
+:lang(bn) * {
+	letter-spacing: normal !important;
+	word-spacing: normal;
+}
+
+/* Numbers in prices and order tables line up in columns. */
+.price,
+.amount,
+.woocommerce-Price-amount,
+.wc-block-formatted-money-amount,
+.woocommerce table.shop_table td {
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------
+ * Shop and category grids
+ * Two products per row on phones, and portrait images at the same 3:4
+ * ratio so rows line up whatever size the photos were uploaded at.
+ * ------------------------------------------------------------------- */
+
+.woocommerce ul.products li.product a img,
+.wc-block-grid__product-image img,
+.wc-block-components-product-image img {
+	aspect-ratio: 3 / 4;
+	object-fit: cover;
+	width: 100%;
+	border-radius: var(--bf-radius);
+}
+
+.woocommerce ul.products li.product .woocommerce-loop-product__title {
+	font-size: 1rem;
+	font-weight: 500;
+	padding: 0.25em 0;
+}
+
+.woocommerce ul.products li.product .price {
+	font-weight: 600;
+	font-size: 1.05rem;
+}
+
+.woocommerce ul.products li.product .price del {
+	font-weight: 400;
+	opacity: 0.6;
+}
+
+.woocommerce span.onsale {
+	border-radius: var(--bf-radius);
+	min-height: 0;
+	min-width: 0;
+	line-height: 1.4;
+	padding: 0.3em 0.7em;
+}
+
+@media (max-width: 768px) {
+	.woocommerce ul.products,
+	.woocommerce-page ul.products {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem 0.875rem;
+	}
+
+	.woocommerce ul.products::before,
+	.woocommerce ul.products::after {
+		display: none;
+	}
+
+	.woocommerce ul.products li.product,
+	.woocommerce-page ul.products li.product {
+		width: auto !important;
+		float: none !important;
+		margin: 0 !important;
+	}
+
+	.woocommerce ul.products li.product .button {
+		width: 100%;
+		text-align: center;
+		padding-left: 0.5em;
+		padding-right: 0.5em;
+	}
+}
+
+/* ---------------------------------------------------------------------
+ * Single product
+ * ------------------------------------------------------------------- */
+
+.woocommerce div.product .product_title {
+	margin-bottom: 0.4em;
+}
+
+.woocommerce div.product p.price,
+.woocommerce div.product span.price {
+	font-size: 1.5rem;
+	font-weight: 600;
+}
+
+.woocommerce div.product form.cart .variations td,
+.woocommerce div.product form.cart .variations th {
+	line-height: var(--bf-line-height);
+	vertical-align: middle;
+}
+
+.woocommerce div.product form.cart .variations select {
+	min-width: 12em;
+	padding: 0.5em 0.75em;
+	border-radius: var(--bf-radius);
+}
+
+.bf-care {
+	margin-left: 1.25em;
+}
+
+.bf-size-guide table {
+	width: 100%;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+}
+
+.bf-size-guide th,
+.bf-size-guide td {
+	padding: 0.5em 0.75em;
+	border: 1px solid rgba(0, 0, 0, 0.12);
+	text-align: center;
+}
+
+@media (max-width: 600px) {
+	.bf-size-guide {
+		overflow-x: auto;
+	}
+}
+
+/* ---------------------------------------------------------------------
+ * WhatsApp ordering
+ * ------------------------------------------------------------------- */
+
+.bf-wa-order {
+	margin: 0.75em 0 1.5em;
+}
+
+.woocommerce a.button.bf-wa-button,
+.bf-wa-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5em;
+	background: var(--bf-whatsapp);
+	color: #fff;
+	border-radius: var(--bf-radius);
+	padding: 0.75em 1.25em;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.woocommerce a.button.bf-wa-button:hover,
+.woocommerce a.button.bf-wa-button:focus,
+.bf-wa-button:hover,
+.bf-wa-button:focus {
+	background: var(--bf-whatsapp-hover);
+	color: #fff;
+}
+
+@media (max-width: 768px) {
+	.bf-wa-button {
+		width: 100%;
+	}
+}
+
+.bf-wa-float {
+	position: fixed;
+	right: 16px;
+	bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+	z-index: 999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	background: var(--bf-whatsapp);
+	color: #fff;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+	transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.bf-wa-float:hover,
+.bf-wa-float:focus {
+	background: var(--bf-whatsapp-hover);
+	color: #fff;
+	transform: scale(1.06);
+}
+
+.bf-wa-float .bf-wa-icon {
+	width: 28px;
+	height: 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bf-wa-float {
+		transition: none;
+	}
+
+	.bf-wa-float:hover,
+	.bf-wa-float:focus {
+		transform: none;
+	}
+}
+
+/* ---------------------------------------------------------------------
+ * Checkout and forms
+ * Bigger touch targets: most Bangladeshi shoppers check out on a phone.
+ * ------------------------------------------------------------------- */
+
+.woocommerce form .form-row input.input-text,
+.woocommerce form .form-row textarea,
+.woocommerce form .form-row select {
+	min-height: 44px;
+	padding: 0.6em 0.75em;
+	border-radius: var(--bf-radius);
+	line-height: 1.5;
+}
+
+.woocommerce form .form-row label {
+	line-height: 1.6;
+}
+
+.wc-block-components-text-input input,
+.wc-block-components-combobox .wc-block-components-combobox-control input {
+	line-height: 1.5;
+}
+
+.woocommerce #payment #place_order,
+.wc-block-components-checkout-place-order-button {
+	min-height: 52px;
+	font-size: 1.1rem;
+	font-weight: 600;
+	border-radius: var(--bf-radius);
+}
+
+@media (max-width: 768px) {
+	.woocommerce #payment #place_order {
+		width: 100%;
+	}
+}
