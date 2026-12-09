@@ -154,12 +154,16 @@ function bangla_fashion_search_route() {
 				'q'   => array(
 					'type'              => 'string',
 					'required'          => true,
-					'sanitize_callback' => 'sanitize_text_field',
+					'sanitize_callback' => function ( $value ) {
+						return sanitize_text_field( (string) $value );
+					},
 				),
 				'cat' => array(
 					'type'              => 'string',
 					'default'           => '',
-					'sanitize_callback' => 'sanitize_title',
+					'sanitize_callback' => function ( $value ) {
+						return sanitize_title( (string) $value );
+					},
 				),
 			),
 		)

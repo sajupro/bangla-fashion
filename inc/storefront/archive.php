@@ -78,7 +78,7 @@ function bangla_fashion_shop_toolbar_hooks() {
 function bangla_fashion_active_filters() {
 	$count = 0;
 	foreach ( array_keys( $_GET ) as $key ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only.
-		if ( in_array( $key, array( 'min_price', 'max_price', 'bf_sale' ), true ) || 0 === strpos( $key, 'filter_' ) ) {
+		if ( in_array( $key, array( 'min_price', 'max_price', 'bf_sale', 'bf_stock', 'product_brand' ), true ) || 0 === strpos( $key, 'filter_' ) ) {
 			++$count;
 		}
 	}
@@ -144,99 +144,236 @@ function bangla_fashion_archive_base_url() {
 }
 
 /**
- * Filter drawer, printed in the footer.
+ * Product IDs query args limited to the current category, for counts.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function bangla_fashion_filter_tax_scope() {
+	if ( is_product_category() ) {
+		return array(
+			array(
+				'taxonomy' => 'product_cat',
+				'field'    => 'term_id',
+				'terms'    => array( get_queried_object_id() ),
+			),
+		);
+	}
+	return array();
+}
+
+/**
+ * Number of products with a stock status in the current scope.
+ *
+ * @param string $status instock or outofstock.
+ * @return int
+ */
+function bangla_fashion_stock_count( $status ) {
+	$query = new WP_Query(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'tax_query'      => bangla_fashion_filter_tax_scope(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- count only.
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- count only.
+				array(
+					'key'   => '_stock_status',
+					'value' => $status,
+				),
+			),
+		)
+	);
+	return (int) $query->found_posts;
+}
+
+/**
+ * Highest product price in the shop, rounded up.
+ *
+ * @return int
+ */
+function bangla_fashion_highest_price() {
+	global $wpdb;
+	$max = wp_cache_get( 'bf_highest_price', 'bangla_fashion' );
+	if ( false === $max ) {
+		$max = (float) $wpdb->get_var( "SELECT MAX(max_price) FROM {$wpdb->wc_product_meta_lookup}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- cached below.
+		wp_cache_set( 'bf_highest_price', $max, 'bangla_fashion', HOUR_IN_SECONDS );
+	}
+	return (int) ceil( (float) $max );
+}
+
+add_action( 'woocommerce_product_query', 'bangla_fashion_stock_query' );
+
+/**
+ * bf_stock=instock,outofstock limits the shop to those stock statuses.
+ *
+ * @param WP_Query $query Product query.
+ */
+function bangla_fashion_stock_query( $query ) {
+	if ( empty( $_GET['bf_stock'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+		return;
+	}
+	$wanted = array_intersect( array( 'instock', 'outofstock' ), explode( ',', sanitize_text_field( wp_unslash( $_GET['bf_stock'] ) ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( ! $wanted ) {
+		return;
+	}
+	$meta   = (array) $query->get( 'meta_query' );
+	$meta[] = array(
+		'key'     => '_stock_status',
+		'value'   => array_values( $wanted ),
+		'compare' => 'IN',
+	);
+	$query->set( 'meta_query', $meta );
+}
+
+/**
+ * Values chosen for a comma-list filter in the URL.
+ *
+ * @param string $key Query key.
+ * @return string[]
+ */
+function bangla_fashion_chosen( $key ) {
+	if ( empty( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only.
+		return array();
+	}
+	return array_map( 'sanitize_title', explode( ',', sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+}
+
+/**
+ * Filter drawer, printed in the footer: accordion sections for
+ * availability, price, category, colour, size and brand.
  */
 function bangla_fashion_filter_drawer() {
 	$base    = bangla_fashion_archive_base_url();
 	$current = is_product_category() ? get_queried_object_id() : 0;
+	$digits  = bangla_fashion_option( 'bf_bangla_digits' );
+	$num     = function ( $n ) use ( $digits ) {
+		$text = number_format_i18n( $n );
+		return $digits ? bangla_fashion_to_bangla_digits( $text ) : $text;
+	};
+	$high   = max( 1, bangla_fashion_highest_price() );
+	$symbol = html_entity_decode( get_woocommerce_currency_symbol() );
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only filters.
-	$min = isset( $_GET['min_price'] ) ? absint( $_GET['min_price'] ) : '';
-	$max = isset( $_GET['max_price'] ) ? absint( $_GET['max_price'] ) : '';
+	$min = isset( $_GET['min_price'] ) ? absint( $_GET['min_price'] ) : 0;
+	$max = isset( $_GET['max_price'] ) ? min( $high, absint( $_GET['max_price'] ) ) : $high;
+	$on_sale = ! empty( $_GET['bf_sale'] );
 	// phpcs:enable
-	$attributes = array();
+	$stock = bangla_fashion_chosen( 'bf_stock' );
+
+	$sections = array();
 	foreach ( wc_get_attribute_taxonomies() as $tax ) {
-		$name  = wc_attribute_taxonomy_name( $tax->attribute_name );
 		$terms = get_terms(
 			array(
-				'taxonomy'   => $name,
+				'taxonomy'   => wc_attribute_taxonomy_name( $tax->attribute_name ),
 				'hide_empty' => true,
 			)
 		);
 		if ( is_array( $terms ) && $terms ) {
-			$attributes[ $tax->attribute_name ] = array( $tax->attribute_label, $terms );
+			$sections[] = array( 'filter_' . $tax->attribute_name, $tax->attribute_label, $terms, in_array( $tax->attribute_name, array( 'color', 'colour' ), true ) );
 		}
 	}
+	if ( taxonomy_exists( 'product_brand' ) ) {
+		$brands = get_terms(
+			array(
+				'taxonomy'   => 'product_brand',
+				'hide_empty' => true,
+			)
+		);
+		if ( is_array( $brands ) && $brands ) {
+			$sections[] = array( 'product_brand', __( 'Brand', 'bangla-fashion' ), $brands, false );
+		}
+	}
+	$cats = bangla_fashion_nav_categories( 30 );
+	$plus = '<span class="bf-acc__sign" aria-hidden="true"></span>';
 	?>
 	<div id="bf-filter" class="bf-drawer bf-drawer--filter" hidden>
 		<div class="bf-drawer__backdrop" data-bf-close></div>
 		<div class="bf-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="bf-filter-title">
 			<div class="bf-drawer__head">
 				<span class="bf-drawer__title" id="bf-filter-title"><?php esc_html_e( 'Filter', 'bangla-fashion' ); ?></span>
+				<?php if ( bangla_fashion_active_filters() ) : ?>
+					<a class="bf-filter__clear" href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( 'Clear all', 'bangla-fashion' ); ?></a>
+				<?php endif; ?>
 				<button type="button" class="bf-icon-button" data-bf-close>
 					<?php echo bangla_fashion_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 					<span class="screen-reader-text"><?php esc_html_e( 'Close', 'bangla-fashion' ); ?></span>
 				</button>
 			</div>
 
-			<?php $cats = bangla_fashion_nav_categories( 30 ); ?>
-			<?php if ( $cats ) : ?>
-				<div class="bf-filter__group">
-					<h3 class="bf-filter__title"><?php esc_html_e( 'Category', 'bangla-fashion' ); ?></h3>
-					<ul class="bf-filter__cats">
-						<li><a href="<?php echo esc_url( bangla_fashion_shop_url() ); ?>"<?php echo is_shop() ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'All products', 'bangla-fashion' ); ?></a></li>
-						<?php foreach ( $cats as $term ) : ?>
-							<li><a href="<?php echo esc_url( get_term_link( $term ) ); ?>"<?php echo $current === $term->term_id ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $term->name ); ?> <span>(<?php echo esc_html( number_format_i18n( $term->count ) ); ?>)</span></a></li>
-						<?php endforeach; ?>
-					</ul>
-				</div>
-			<?php endif; ?>
-
 			<form class="bf-filter__form" method="get" action="<?php echo esc_url( $base ); ?>">
 				<?php bangla_fashion_filter_keep_fields(); ?>
-				<div class="bf-filter__group">
-					<h3 class="bf-filter__title"><?php esc_html_e( 'Price', 'bangla-fashion' ); ?></h3>
-					<div class="bf-filter__price">
-						<label><span class="screen-reader-text"><?php esc_html_e( 'Minimum price', 'bangla-fashion' ); ?></span><input type="number" name="min_price" min="0" inputmode="numeric" value="<?php echo esc_attr( $min ); ?>" placeholder="<?php esc_attr_e( 'Min', 'bangla-fashion' ); ?>"></label>
-						<span aria-hidden="true">–</span>
-						<label><span class="screen-reader-text"><?php esc_html_e( 'Maximum price', 'bangla-fashion' ); ?></span><input type="number" name="max_price" min="0" inputmode="numeric" value="<?php echo esc_attr( $max ); ?>" placeholder="<?php esc_attr_e( 'Max', 'bangla-fashion' ); ?>"></label>
-					</div>
-				</div>
-
-				<?php foreach ( $attributes as $slug => $attribute ) : ?>
-					<?php
-					$key    = 'filter_' . $slug;
-					$chosen = isset( $_GET[ $key ] ) ? array_map( 'sanitize_title', explode( ',', sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-					?>
-					<fieldset class="bf-filter__group">
-						<legend class="bf-filter__title"><?php echo esc_html( $attribute[0] ); ?></legend>
-						<div class="bf-filter__chips" data-bf-join="<?php echo esc_attr( $key ); ?>">
-							<?php foreach ( $attribute[1] as $term ) : ?>
-								<?php $color = 'color' === $slug || 'colour' === $slug ? bangla_fashion_swatch_color( $term ) : ''; ?>
-								<label class="bf-chip">
-									<input type="checkbox" value="<?php echo esc_attr( $term->slug ); ?>" <?php checked( in_array( $term->slug, $chosen, true ) ); ?>>
-									<span>
-										<?php if ( $color ) : ?>
-											<i class="bf-swatch" style="--bf-swatch: <?php echo esc_attr( $color ); ?>"></i>
-										<?php endif; ?>
-										<?php echo esc_html( $term->name ); ?>
-									</span>
-								</label>
+				<div class="bf-filter__body">
+					<details class="bf-acc" open>
+						<summary><?php esc_html_e( 'Availability', 'bangla-fashion' ); ?><?php echo $plus; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static. ?></summary>
+						<div class="bf-acc__body" data-bf-join="bf_stock">
+							<?php foreach ( array( 'instock' => __( 'In stock', 'bangla-fashion' ), 'outofstock' => __( 'Out of stock', 'bangla-fashion' ) ) as $status => $label ) : ?>
+								<label class="bf-check"><input type="checkbox" value="<?php echo esc_attr( $status ); ?>" <?php checked( in_array( $status, $stock, true ) ); ?>><span class="bf-check__label"><?php echo esc_html( $label ); ?></span><span class="bf-check__count"><?php echo esc_html( $num( bangla_fashion_stock_count( $status ) ) ); ?></span></label>
 							<?php endforeach; ?>
-							<input type="hidden" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( implode( ',', $chosen ) ); ?>" disabled>
+							<input type="hidden" name="bf_stock" value="<?php echo esc_attr( implode( ',', $stock ) ); ?>" disabled>
+							<label class="bf-check"><input type="checkbox" name="bf_sale" value="1" <?php checked( $on_sale ); ?>><span class="bf-check__label"><?php esc_html_e( 'On sale', 'bangla-fashion' ); ?></span></label>
 						</div>
-					</fieldset>
-				<?php endforeach; ?>
+					</details>
 
-				<div class="bf-filter__group">
-					<label class="bf-chip">
-						<input type="checkbox" name="bf_sale" value="1" <?php checked( ! empty( $_GET['bf_sale'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>>
-						<span><?php esc_html_e( 'On sale', 'bangla-fashion' ); ?></span>
-					</label>
+					<details class="bf-acc" open>
+						<summary><?php esc_html_e( 'Price', 'bangla-fashion' ); ?><?php echo $plus; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static. ?></summary>
+						<div class="bf-acc__body bf-price" data-bf-price data-max="<?php echo esc_attr( $high ); ?>">
+							<p class="bf-price__note">
+								<?php
+								/* translators: %s: highest price. */
+								echo esc_html( sprintf( __( 'The highest price is %s', 'bangla-fashion' ), $symbol . $num( $high ) ) );
+								?>
+							</p>
+							<div class="bf-price__range">
+								<input type="range" min="0" max="<?php echo esc_attr( $high ); ?>" step="1" value="<?php echo esc_attr( $min ); ?>" data-bf-range="min" aria-label="<?php esc_attr_e( 'Minimum price', 'bangla-fashion' ); ?>">
+								<input type="range" min="0" max="<?php echo esc_attr( $high ); ?>" step="1" value="<?php echo esc_attr( $max ); ?>" data-bf-range="max" aria-label="<?php esc_attr_e( 'Maximum price', 'bangla-fashion' ); ?>">
+							</div>
+							<div class="bf-price__fields">
+								<label><span aria-hidden="true"><?php echo esc_html( $symbol ); ?></span><span class="screen-reader-text"><?php esc_html_e( 'Minimum price', 'bangla-fashion' ); ?></span><input type="number" name="min_price" min="0" max="<?php echo esc_attr( $high ); ?>" inputmode="numeric" value="<?php echo esc_attr( $min ); ?>" data-bf-field="min"></label>
+								<label><span aria-hidden="true"><?php echo esc_html( $symbol ); ?></span><span class="screen-reader-text"><?php esc_html_e( 'Maximum price', 'bangla-fashion' ); ?></span><input type="number" name="max_price" min="0" max="<?php echo esc_attr( $high ); ?>" inputmode="numeric" value="<?php echo esc_attr( $max ); ?>" data-bf-field="max"></label>
+							</div>
+						</div>
+					</details>
+
+					<?php if ( $cats ) : ?>
+						<details class="bf-acc"<?php echo $current ? ' open' : ''; ?>>
+							<summary><?php esc_html_e( 'Category', 'bangla-fashion' ); ?><?php echo $plus; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static. ?></summary>
+							<ul class="bf-acc__body bf-filter__cats">
+								<li><a href="<?php echo esc_url( bangla_fashion_shop_url() ); ?>"<?php echo is_shop() ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'All products', 'bangla-fashion' ); ?></a></li>
+								<?php foreach ( $cats as $term ) : ?>
+									<li><a href="<?php echo esc_url( get_term_link( $term ) ); ?>"<?php echo $current === $term->term_id ? ' aria-current="page"' : ''; ?>><span><?php echo esc_html( $term->name ); ?></span><span class="bf-check__count"><?php echo esc_html( $num( $term->count ) ); ?></span></a></li>
+								<?php endforeach; ?>
+							</ul>
+						</details>
+					<?php endif; ?>
+
+					<?php foreach ( $sections as $section ) : ?>
+						<?php
+						list( $key, $label, $terms, $is_color ) = $section;
+						$chosen = bangla_fashion_chosen( $key );
+						?>
+						<details class="bf-acc"<?php echo $chosen ? ' open' : ''; ?>>
+							<summary><?php echo esc_html( $label ); ?><?php echo $plus; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static. ?></summary>
+							<div class="bf-acc__body" data-bf-join="<?php echo esc_attr( $key ); ?>">
+								<?php foreach ( $terms as $term ) : ?>
+									<?php $color = $is_color ? bangla_fashion_swatch_color( $term ) : ''; ?>
+									<label class="bf-check">
+										<input type="checkbox" value="<?php echo esc_attr( $term->slug ); ?>" <?php checked( in_array( $term->slug, $chosen, true ) ); ?>>
+										<span class="bf-check__label">
+											<?php if ( $color ) : ?>
+												<i class="bf-swatch" style="--bf-swatch: <?php echo esc_attr( $color ); ?>"></i>
+											<?php endif; ?>
+											<?php echo esc_html( $term->name ); ?>
+										</span>
+										<span class="bf-check__count"><?php echo esc_html( $num( $term->count ) ); ?></span>
+									</label>
+								<?php endforeach; ?>
+								<input type="hidden" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( implode( ',', $chosen ) ); ?>" disabled>
+							</div>
+						</details>
+					<?php endforeach; ?>
 				</div>
 
 				<div class="bf-filter__actions">
-					<a class="bf-button bf-button--outline" href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( 'Clear', 'bangla-fashion' ); ?></a>
-					<button type="submit" class="bf-button"><?php esc_html_e( 'Show products', 'bangla-fashion' ); ?></button>
+					<button type="submit" class="bf-button"><?php esc_html_e( 'Apply', 'bangla-fashion' ); ?></button>
 				</div>
 			</form>
 		</div>

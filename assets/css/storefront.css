@@ -2165,126 +2165,257 @@ body.bf-storefront {
 	color: var(--bf-muted);
 }
 
-/* Filter drawer */
-.bf-filter__group {
-	margin: 0;
-	padding: 0 0 1.25rem;
-	border: 0;
+/* Filter drawer: accordion sections, price slider, Apply button. */
+.bf-drawer--filter .bf-drawer__panel {
+	width: min(440px, 92vw);
+	padding: 0;
+	gap: 0;
+}
+
+.bf-drawer--filter .bf-drawer__head {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 1rem 1.5rem;
 	border-bottom: 1px solid var(--bf-line);
 }
 
-.bf-filter__title {
-	margin: 0 0 0.75rem;
-	padding: 0;
-	font-size: 1rem;
+.bf-drawer--filter .bf-drawer__title {
+	flex: 1;
+	font-size: 1.4rem;
 	font-weight: 700;
-	color: var(--bf-ink);
 }
 
-.bf-filter__cats {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.bf-filter__cats a {
-	display: block;
-	padding: 0.35rem 0;
-	text-decoration: none;
-}
-
-.bf-filter__cats a span {
-	color: var(--bf-muted);
+.bf-filter__clear {
 	font-size: 0.85rem;
-}
-
-.bf-filter__cats a[aria-current="page"],
-.bf-filter__cats a:hover {
-	color: var(--bf-red);
-	font-weight: 700;
+	font-weight: 600;
+	color: var(--bf-red) !important;
 }
 
 .bf-filter__form {
 	display: flex;
 	flex-direction: column;
-	gap: 1.25rem;
+	flex: 1;
+	min-height: 0;
 }
 
-.bf-filter__price {
+.bf-filter__body {
+	flex: 1;
+	overflow-y: auto;
+	padding: 0 1.5rem;
+}
+
+.bf-acc {
+	border-bottom: 1px solid var(--bf-line);
+}
+
+.bf-acc summary {
 	display: flex;
 	align-items: center;
-	gap: 0.6rem;
-}
-
-.bf-filter__price input {
-	width: 100%;
-	height: 44px;
-	padding: 0 1em;
-	border: 1px solid var(--bf-line);
-	border-radius: var(--bf-pill);
-	background: var(--bf-cream);
-}
-
-.bf-filter__chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-}
-
-.bf-chip {
-	position: relative;
-	display: inline-flex;
+	justify-content: space-between;
+	padding: 1.25rem 0;
+	font-size: 1.05rem;
+	font-weight: 700;
+	color: var(--bf-ink);
+	list-style: none;
 	cursor: pointer;
 }
 
-.bf-chip input {
-	position: absolute;
-	opacity: 0;
-	pointer-events: none;
+.bf-acc summary::-webkit-details-marker {
+	display: none;
 }
 
-.bf-chip > span {
+.bf-acc__sign {
+	position: relative;
+	width: 14px;
+	height: 14px;
+}
+
+.bf-acc__sign::before,
+.bf-acc__sign::after {
+	content: "";
+	position: absolute;
+	top: 6px;
+	left: 0;
+	width: 14px;
+	height: 2px;
+	border-radius: 2px;
+	background: currentColor;
+	transition: transform 0.2s;
+}
+
+.bf-acc__sign::after {
+	transform: rotate(90deg);
+}
+
+.bf-acc[open] .bf-acc__sign::after {
+	transform: rotate(0deg);
+}
+
+.bf-acc__body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.85rem;
+	margin: 0;
+	padding: 0 0 1.5rem;
+	list-style: none;
+}
+
+.bf-check {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	cursor: pointer;
+}
+
+.bf-check input {
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	accent-color: var(--bf-red-strong);
+	flex: none;
+}
+
+.bf-check__label {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.45em;
-	min-height: 38px;
+	gap: 0.5em;
+	flex: 1;
+	color: var(--bf-ink);
+}
+
+.bf-check__count {
+	margin-left: auto;
+	color: var(--bf-muted);
+	font-size: 0.9rem;
+}
+
+.bf-check .bf-swatch {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+}
+
+.bf-filter__cats a {
+	display: flex;
+	align-items: center;
+	color: var(--bf-ink) !important;
+	text-decoration: none;
+}
+
+.bf-filter__cats a[aria-current="page"],
+.bf-filter__cats a:hover {
+	color: var(--bf-red) !important;
+	font-weight: 700;
+}
+
+.bf-price__note {
+	margin: 0;
+	color: var(--bf-muted);
+}
+
+.bf-price__range {
+	position: relative;
+	height: 24px;
+}
+
+.bf-price__range::before {
+	content: "";
+	position: absolute;
+	top: 10px;
+	left: 0;
+	right: 0;
+	height: 4px;
+	border-radius: 4px;
+	background: linear-gradient(90deg, var(--bf-line) var(--bf-lo, 0%), var(--bf-red-strong) var(--bf-lo, 0%), var(--bf-red-strong) var(--bf-hi, 100%), var(--bf-line) var(--bf-hi, 100%));
+}
+
+.bf-price__range input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 24px;
+	margin: 0;
+	background: none;
+	pointer-events: none;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.bf-price__range input::-webkit-slider-thumb {
+	width: 20px;
+	height: 20px;
+	border: 2px solid var(--bf-red-strong);
+	border-radius: 50%;
+	background: #fff;
+	pointer-events: auto;
+	cursor: grab;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.bf-price__range input::-moz-range-thumb {
+	width: 16px;
+	height: 16px;
+	border: 2px solid var(--bf-red-strong);
+	border-radius: 50%;
+	background: #fff;
+	pointer-events: auto;
+	cursor: grab;
+}
+
+.bf-price__range input::-webkit-slider-runnable-track {
+	background: none;
+}
+
+.bf-price__fields {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+}
+
+.bf-price__fields label {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-weight: 600;
+}
+
+.bf-price__fields input {
+	width: 100%;
+	min-width: 0;
+	height: 48px;
 	padding: 0 1em;
 	border: 1px solid var(--bf-line);
 	border-radius: var(--bf-pill);
 	background: #fff;
-	font-size: 0.9rem;
-	font-weight: 600;
-}
-
-.bf-chip input:checked + span {
-	border-color: var(--bf-red-strong);
-	background: var(--bf-blush);
-	color: var(--bf-red-strong);
-}
-
-.bf-chip input:focus-visible + span {
-	outline: 2px solid var(--bf-red);
-	outline-offset: 2px;
-}
-
-.bf-chip .bf-swatch {
-	width: 16px;
-	height: 16px;
-	border-radius: 50%;
 }
 
 .bf-filter__actions {
-	position: sticky;
-	bottom: -2rem;
-	display: grid;
-	grid-template-columns: 1fr 1.6fr;
-	gap: 10px;
-	padding: 1rem 0 2rem;
+	padding: 1rem 1.5rem 1.5rem;
+	border-top: 1px solid var(--bf-line);
 	background: #fff;
 }
 
 .bf-filter__actions .bf-button {
+	width: 100%;
+	min-height: 52px;
 	justify-content: center;
+}
+
+/* Sale price first in red, old price struck through after it. */
+.bf-storefront ul.products li.product .price,
+.bf-sp-card__price {
+	display: flex;
+	flex-direction: row-reverse;
+	justify-content: flex-end;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 0 0.5em;
+}
+
+.bf-storefront ul.products li.product .price del {
+	margin-right: 0;
 }
 
 @media (max-width: 1280px) {

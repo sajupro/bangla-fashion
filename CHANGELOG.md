@@ -6,7 +6,8 @@ All notable changes to this theme are listed here. Versions follow [Semantic Ver
 
 - Shop and category pages: five-column grid (four, three, two on smaller screens), full width, 20 products a page.
 - Toolbar: Filter button and product count on the left, "Sort by" pill on the right.
-- Filter drawer: category, price range, colour and size (with colour dots) and "On sale", using WooCommerce's own filter links.
+- Filter drawer from the left with open/close sections: Availability (in stock, out of stock, on sale, with counts), Price (highest price, two-handle slider and min/max fields), Category, Colour, Size and Brand, and a full-width Apply button.
+- Sale prices show first in red with the old price struck through.
 - Search panel: clicking the header search outlines it, adds a close button and drops a panel under the header with the most popular products and keywords (Customize → Bangla Fashion → Header → Popular search keywords).
 - Live search: results appear while typing (related products, "See all results" button and suggestions), with a Clear button in the field and a dimmed page behind the panel.
 - Sort options in Bangla when Bangla labels are on.

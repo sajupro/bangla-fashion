@@ -200,6 +200,43 @@
 		} );
 	} );
 
+	/* Price slider: two thumbs kept in step with the number fields. */
+	document.querySelectorAll( '[data-bf-price]' ).forEach( function ( box ) {
+		var max = parseInt( box.getAttribute( 'data-max' ), 10 ) || 1;
+		var range = box.querySelector( '.bf-price__range' );
+		var lo = box.querySelector( '[data-bf-range="min"]' );
+		var hi = box.querySelector( '[data-bf-range="max"]' );
+		var loField = box.querySelector( '[data-bf-field="min"]' );
+		var hiField = box.querySelector( '[data-bf-field="max"]' );
+		var paint = function () {
+			range.style.setProperty( '--bf-lo', ( lo.value / max * 100 ) + '%' );
+			range.style.setProperty( '--bf-hi', ( hi.value / max * 100 ) + '%' );
+		};
+		lo.addEventListener( 'input', function () {
+			if ( +lo.value > +hi.value ) {
+				lo.value = hi.value;
+			}
+			loField.value = lo.value;
+			paint();
+		} );
+		hi.addEventListener( 'input', function () {
+			if ( +hi.value < +lo.value ) {
+				hi.value = lo.value;
+			}
+			hiField.value = hi.value;
+			paint();
+		} );
+		loField.addEventListener( 'change', function () {
+			lo.value = Math.min( +loField.value || 0, +hi.value );
+			paint();
+		} );
+		hiField.addEventListener( 'change', function () {
+			hi.value = Math.max( +hiField.value || max, +lo.value );
+			paint();
+		} );
+		paint();
+	} );
+
 	/* Filter form: join ticked values into WooCommerce's filter_x=a,b. */
 	document.querySelectorAll( '.bf-filter__form' ).forEach( function ( form ) {
 		form.addEventListener( 'submit', function () {
@@ -212,8 +249,17 @@
 				field.value = values.join( ',' );
 				field.disabled = ! values.length;
 			} );
-			form.querySelectorAll( 'input[type="number"]' ).forEach( function ( input ) {
-				input.disabled = '' === input.value;
+			// Leave out the price range when it covers every price.
+			var box = form.querySelector( '[data-bf-price]' );
+			if ( box ) {
+				var top = box.getAttribute( 'data-max' );
+				var loF = box.querySelector( '[data-bf-field="min"]' );
+				var hiF = box.querySelector( '[data-bf-field="max"]' );
+				loF.disabled = '' === loF.value || '0' === loF.value;
+				hiF.disabled = '' === hiF.value || +hiF.value >= +top;
+			}
+			form.querySelectorAll( 'input[type="range"]' ).forEach( function ( input ) {
+				input.disabled = true;
 			} );
 		} );
 	} );
