@@ -41,6 +41,9 @@ function bangla_fashion_storefront_defaults() {
 		'bf_labels'           => 'en',
 		'bf_announcement'     => __( 'Cash on delivery all over Bangladesh', 'bangla-fashion' ),
 		'bf_topbar_phone'     => '',
+		'bf_store_url'        => '',
+		'bf_store_label'      => __( 'Find our store', 'bangla-fashion' ),
+		'bf_sale_label'       => __( 'On sale', 'bangla-fashion' ),
 		// Homepage.
 		'bf_sf_home'          => true,
 		'bf_promo_heading'    => __( 'Last chance', 'bangla-fashion' ),

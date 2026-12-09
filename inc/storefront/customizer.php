@@ -124,6 +124,10 @@ function bangla_fashion_storefront_customize_register( $wp_customize ) {
 		$text
 	);
 
+	$add( 'bf_store_url', 'bangla_fashion_header', array( 'label' => __( 'Store location link', 'bangla-fashion' ), 'description' => __( 'For example a Google Maps link. Leave empty to hide "Find our store".', 'bangla-fashion' ), 'type' => 'url' ), 'esc_url_raw' );
+	$add( 'bf_store_label', 'bangla_fashion_header', array( 'label' => __( 'Store link text', 'bangla-fashion' ), 'type' => 'text' ), $text );
+	$add( 'bf_sale_label', 'bangla_fashion_header', array( 'label' => __( 'Sale link text', 'bangla-fashion' ), 'description' => __( 'Highlighted at the end of the category bar while products are on sale. Leave empty to hide it.', 'bangla-fashion' ), 'type' => 'text' ), $text );
+
 	// Homepage.
 	$add(
 		'bf_sf_home',

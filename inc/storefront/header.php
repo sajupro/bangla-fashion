@@ -17,6 +17,7 @@ add_action( 'after_setup_theme', 'bangla_fashion_register_menus', 20 );
 function bangla_fashion_register_menus() {
 	register_nav_menus(
 		array(
+			'bf_topbar'     => __( 'Top bar links (Bangla Fashion header)', 'bangla-fashion' ),
 			'bf_categories' => __( 'Category bar (Bangla Fashion header)', 'bangla-fashion' ),
 			'bf_footer_1'   => __( 'Footer: Shop column', 'bangla-fashion' ),
 			'bf_footer_2'   => __( 'Footer: Help column', 'bangla-fashion' ),
@@ -178,39 +179,112 @@ function bangla_fashion_primary_links( $context ) {
 }
 
 /**
- * Product search form.
+ * Top bar links: the "Top bar" menu, or a phone and WhatsApp link.
+ */
+function bangla_fashion_topbar_links() {
+	if ( has_nav_menu( 'bf_topbar' ) ) {
+		wp_nav_menu(
+			array(
+				'theme_location' => 'bf_topbar',
+				'container'      => false,
+				'menu_class'     => 'bf-topbar__menu',
+				'depth'          => 1,
+				'fallback_cb'    => false,
+			)
+		);
+		return;
+	}
+	$phone = trim( (string) bangla_fashion_option( 'bf_topbar_phone' ) );
+	if ( '' === $phone ) {
+		$phone = trim( (string) bangla_fashion_option( 'bf_whatsapp_number' ) );
+	}
+	echo '<ul class="bf-topbar__menu">';
+	if ( '' !== $phone ) {
+		printf(
+			'<li><a href="%1$s">%2$s<span>%3$s</span></a></li>',
+			esc_url( 'tel:' . preg_replace( '/[^\d+]/', '', bangla_fashion_to_western_digits( $phone ) ) ),
+			bangla_fashion_icon( 'phone', 14 ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+			esc_html( bangla_fashion_option( 'bf_bangla_digits' ) ? bangla_fashion_to_bangla_digits( $phone ) : $phone )
+		);
+	}
+	$whatsapp = function_exists( 'bangla_fashion_whatsapp_link' ) ? bangla_fashion_whatsapp_link() : '';
+	if ( '' !== $whatsapp ) {
+		printf( '<li><a href="%1$s" target="_blank" rel="noopener">%2$s</a></li>', esc_url( $whatsapp ), esc_html__( 'Help', 'bangla-fashion' ) );
+	}
+	echo '</ul>';
+}
+
+/**
+ * Product search with a category picker.
  *
  * @param string $id Unique id for the input.
  */
 function bangla_fashion_search_form( $id ) {
+	$terms   = class_exists( 'WooCommerce' ) ? bangla_fashion_nav_categories( 20 ) : array();
+	$current = isset( $_GET['product_cat'] ) ? sanitize_title( wp_unslash( $_GET['product_cat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only search.
 	?>
-	<form role="search" method="get" class="bf-search" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+	<form role="search" method="get" class="bf-search<?php echo $terms ? ' bf-search--cats' : ''; ?>" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+		<?php if ( $terms ) : ?>
+			<label class="screen-reader-text" for="<?php echo esc_attr( $id ); ?>-cat"><?php esc_html_e( 'Category', 'bangla-fashion' ); ?></label>
+			<select class="bf-search__cat" id="<?php echo esc_attr( $id ); ?>-cat" name="product_cat">
+				<option value=""><?php esc_html_e( 'All categories', 'bangla-fashion' ); ?></option>
+				<?php foreach ( $terms as $term ) : ?>
+					<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $current, $term->slug ); ?>><?php echo esc_html( $term->name ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		<?php endif; ?>
 		<label class="screen-reader-text" for="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Search products', 'bangla-fashion' ); ?></label>
-		<input type="search" id="<?php echo esc_attr( $id ); ?>" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php esc_attr_e( 'Search for products…', 'bangla-fashion' ); ?>" autocomplete="off">
+		<input type="search" id="<?php echo esc_attr( $id ); ?>" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php esc_attr_e( 'What are you looking for?', 'bangla-fashion' ); ?>" autocomplete="off">
 		<input type="hidden" name="post_type" value="product">
-		<button type="submit" aria-label="<?php esc_attr_e( 'Search', 'bangla-fashion' ); ?>"><?php echo bangla_fashion_icon( 'search', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></button>
+		<button type="submit" aria-label="<?php esc_attr_e( 'Search', 'bangla-fashion' ); ?>"><?php echo bangla_fashion_icon( 'search', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></button>
 	</form>
 	<?php
 }
 
 /**
- * Print the storefront header.
+ * Link to the shop filtered to products on sale.
+ *
+ * @return string
+ */
+function bangla_fashion_sale_url() {
+	return add_query_arg( 'bf_sale', '1', bangla_fashion_shop_url() );
+}
+
+add_action( 'woocommerce_product_query', 'bangla_fashion_sale_query' );
+
+/**
+ * Show only products on sale when the shop URL carries bf_sale=1.
+ *
+ * @param WP_Query $query Product query.
+ */
+function bangla_fashion_sale_query( $query ) {
+	if ( empty( $_GET['bf_sale'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+		return;
+	}
+	$ids = wc_get_product_ids_on_sale();
+	$query->set( 'post__in', $ids ? array_map( 'absint', $ids ) : array( 0 ) );
+}
+
+/**
+ * Print the storefront header: top bar, main row, navigation row.
  */
 function bangla_fashion_header() {
 	$announcement = trim( (string) bangla_fashion_option( 'bf_announcement' ) );
-	$phone        = trim( (string) bangla_fashion_option( 'bf_topbar_phone' ) );
-	if ( '' === $phone ) {
-		$phone = trim( (string) bangla_fashion_option( 'bf_whatsapp_number' ) );
-	}
-	$phone_shown = bangla_fashion_option( 'bf_bangla_digits' ) ? bangla_fashion_to_bangla_digits( $phone ) : $phone;
-	$has_wc      = class_exists( 'WooCommerce' );
+	$store_url    = trim( (string) bangla_fashion_option( 'bf_store_url' ) );
+	$store_label  = trim( (string) bangla_fashion_option( 'bf_store_label' ) );
+	$sale_label   = trim( (string) bangla_fashion_option( 'bf_sale_label' ) );
+	$social       = function_exists( 'bangla_fashion_social_links' ) ? bangla_fashion_social_links() : array();
+	$has_wc       = class_exists( 'WooCommerce' );
 	?>
 	<div class="bf-topbar">
 		<div class="bf-wrap bf-topbar__inner">
+			<div class="bf-topbar__left"><?php bangla_fashion_topbar_links(); ?></div>
 			<p class="bf-topbar__note"><?php echo esc_html( $announcement ); ?></p>
-			<?php if ( '' !== $phone ) : ?>
-				<a class="bf-topbar__phone" href="<?php echo esc_url( 'tel:' . preg_replace( '/[^\d+]/', '', bangla_fashion_to_western_digits( $phone ) ) ); ?>"><?php echo bangla_fashion_icon( 'phone', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span><?php echo esc_html( $phone_shown ); ?></span></a>
-			<?php endif; ?>
+			<div class="bf-topbar__right">
+				<?php foreach ( $social as $network => $url ) : ?>
+					<a class="bf-topbar__social" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"><?php echo bangla_fashion_icon( $network, 17 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span class="screen-reader-text"><?php echo esc_html( ucfirst( $network ) ); ?></span></a>
+				<?php endforeach; ?>
+			</div>
 		</div>
 	</div>
 
@@ -226,15 +300,15 @@ function bangla_fashion_header() {
 			<div class="bf-header__search"><?php bangla_fashion_search_form( 'bf-search-header' ); ?></div>
 
 			<div class="bf-header__actions">
+				<?php if ( '' !== $store_url ) : ?>
+					<a class="bf-action bf-action--store" href="<?php echo esc_url( $store_url ); ?>" target="_blank" rel="noopener"><?php echo bangla_fashion_icon( 'pin', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span class="bf-action-label"><?php echo esc_html( $store_label ); ?></span></a>
+				<?php endif; ?>
 				<?php if ( $has_wc ) : ?>
-					<a class="bf-icon-button bf-account" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>">
-						<?php echo bangla_fashion_icon( 'user' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
-						<span class="bf-action-label"><?php echo is_user_logged_in() ? esc_html__( 'Account', 'bangla-fashion' ) : esc_html__( 'Sign in', 'bangla-fashion' ); ?></span>
-					</a>
-					<a class="bf-icon-button bf-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>">
-						<?php echo bangla_fashion_icon( 'bag' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+					<a class="bf-action bf-account" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><?php echo bangla_fashion_icon( 'user', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span class="bf-action-label"><?php echo is_user_logged_in() ? esc_html__( 'Account', 'bangla-fashion' ) : esc_html__( 'Sign in / Register', 'bangla-fashion' ); ?></span></a>
+					<a class="bf-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>">
+						<?php echo bangla_fashion_icon( 'bag', 24 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 						<?php echo bangla_fashion_cart_count_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
-						<span class="bf-action-label"><?php esc_html_e( 'Cart', 'bangla-fashion' ); ?></span>
+						<span class="screen-reader-text"><?php esc_html_e( 'Cart', 'bangla-fashion' ); ?></span>
 					</a>
 				<?php endif; ?>
 			</div>
@@ -247,6 +321,9 @@ function bangla_fashion_header() {
 					bangla_fashion_category_links( 'bar' );
 				}
 				bangla_fashion_primary_links( 'bar' );
+				if ( $has_wc && '' !== $sale_label && wc_get_product_ids_on_sale() ) {
+					printf( '<a class="bf-catbar__sale" href="%1$s">%2$s</a>', esc_url( bangla_fashion_sale_url() ), esc_html( $sale_label ) );
+				}
 				?>
 			</div>
 		</nav>

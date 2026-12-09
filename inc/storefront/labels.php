@@ -73,6 +73,12 @@ function bangla_fashion_label_map() {
 		'View all'              => 'সব দেখুন',
 		'Why shop with us'      => 'কেন আমাদের থেকে কিনবেন',
 		'Order on WhatsApp'     => 'হোয়াটসঅ্যাপে অর্ডার করুন',
+		'Sign in / Register'    => 'সাইন ইন / রেজিস্টার',
+		'What are you looking for?' => 'কী খুঁজছেন?',
+		'All categories'        => 'সব ক্যাটাগরি',
+		'Category'              => 'ক্যাটাগরি',
+		'Find our store'        => 'আমাদের দোকান',
+		'Shop now'              => 'এখনই কিনুন',
 		'Chat with us on WhatsApp' => 'হোয়াটসঅ্যাপে আমাদের সাথে কথা বলুন',
 	);
 }
