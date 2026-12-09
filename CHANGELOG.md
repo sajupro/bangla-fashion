@@ -2,6 +2,10 @@
 
 All notable changes to this theme are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.3.2 — 2026-12-09
+
+- Sticky header: after scrolling, only the main row stays, with a menu button beside the logo. On desktop the button drops the category row down inside the header and turns into a close button; on phones it opens the side menu. The page does not jump when the header changes.
+
 ## 0.3.1 — 2026-12-09
 
 - Header fix: the menu button no longer shows on desktop, so logo, search, store, account and cart sit in one row. Larger logo and wider search.

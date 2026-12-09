@@ -291,7 +291,8 @@ function bangla_fashion_header() {
 	<header id="masthead" class="site-header bf-header" itemtype="https://schema.org/WPHeader" itemscope>
 		<div class="bf-wrap bf-header__main">
 			<button type="button" class="bf-icon-button bf-menu-toggle" aria-controls="bf-drawer" aria-expanded="false">
-				<?php echo bangla_fashion_icon( 'menu' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+				<span class="bf-menu-toggle__open"><?php echo bangla_fashion_icon( 'menu' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
+				<span class="bf-menu-toggle__close"><?php echo bangla_fashion_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
 				<span class="screen-reader-text"><?php esc_html_e( 'Menu', 'bangla-fashion' ); ?></span>
 			</button>
 

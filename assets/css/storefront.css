@@ -619,9 +619,54 @@ body.bf-storefront {
 	}
 }
 
+.bf-drawer[hidden] {
+	display: none;
+}
+
+/* Sticky header: once the page scrolls past the header, only the main
+ * row stays, with a menu button beside the logo (storefront.js). */
+.bf-stuck .bf-catbar {
+	display: none;
+}
+
+.bf-stuck .bf-header {
+	box-shadow: 0 6px 20px rgba(61, 61, 59, 0.08);
+}
+
+.bf-stuck .bf-header__main {
+	min-height: 76px;
+}
+
+.bf-menu-toggle__open,
+.bf-nav-open .bf-menu-toggle__close {
+	display: inline-flex;
+}
+
+.bf-menu-toggle__close,
+.bf-nav-open .bf-menu-toggle__open {
+	display: none;
+}
+
+/* Desktop: the menu button drops the nav row down inside the sticky
+ * header. */
+.bf-stuck.bf-nav-open .bf-catbar {
+	display: block;
+}
+
+.bf-stuck .bf-header .bf-menu-toggle {
+	display: inline-flex;
+	margin-right: calc(-1 * clamp(16px, 3vw, 48px) + 4px);
+	margin-left: -0.6em;
+}
+
+.bf-stuck .bf-logo img,
+.bf-stuck .bf-logo .custom-logo {
+	height: 50px;
+}
+
 @media (min-width: 901px) {
-	.bf-drawer {
-		display: none;
+	.bf-stuck .bf-header__main {
+		grid-template-columns: auto auto minmax(0, 1fr) auto;
 	}
 }
 

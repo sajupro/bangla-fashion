@@ -8,6 +8,47 @@
 	var reduceMotion = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 	var banglaDigits = [ '০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯' ];
 
+	/* Sticky header: compact main row after scrolling past the header.
+	 * A bottom margin makes up the lost height, so the page never jumps. */
+	var header = document.querySelector( '.bf-header' );
+	var stickyRoot = document.documentElement;
+	var fullHeight = 0;
+	var fitHeader = function () {
+		if ( header ) {
+			header.style.marginBottom = stickyRoot.classList.contains( 'bf-stuck' ) ? Math.max( 0, fullHeight - header.offsetHeight ) + 'px' : '';
+		}
+	};
+	if ( header ) {
+		var topbar = document.querySelector( '.bf-topbar' );
+		var limit = 0;
+		var measure = function () {
+			if ( stickyRoot.classList.contains( 'bf-stuck' ) ) {
+				return;
+			}
+			fullHeight = header.offsetHeight;
+			limit = ( topbar ? topbar.offsetHeight : 0 ) + fullHeight;
+		};
+		var update = function () {
+			var y = window.pageYOffset;
+			var stuck = stickyRoot.classList.contains( 'bf-stuck' );
+			if ( ! stuck && y > limit + 120 ) {
+				stickyRoot.classList.add( 'bf-stuck' );
+				fitHeader();
+			} else if ( stuck && y < limit ) {
+				stickyRoot.classList.remove( 'bf-stuck', 'bf-nav-open' );
+				fitHeader();
+				var btn = document.querySelector( '.bf-menu-toggle' );
+				if ( btn ) {
+					btn.setAttribute( 'aria-expanded', 'false' );
+				}
+			}
+		};
+		measure();
+		window.addEventListener( 'resize', measure );
+		window.addEventListener( 'scroll', update, { passive: true } );
+		update();
+	}
+
 	/* Menu drawer ------------------------------------------------------ */
 	var toggle = document.querySelector( '.bf-menu-toggle' );
 	var drawer = document.getElementById( 'bf-drawer' );
@@ -37,7 +78,17 @@
 				lastFocus.focus();
 			}
 		};
-		toggle.addEventListener( 'click', open );
+		toggle.addEventListener( 'click', function () {
+			var root = document.documentElement;
+			// Desktop sticky header: show or hide the nav row in place.
+			if ( root.classList.contains( 'bf-stuck' ) && window.matchMedia( '(min-width: 901px)' ).matches ) {
+				var shown = root.classList.toggle( 'bf-nav-open' );
+				toggle.setAttribute( 'aria-expanded', shown ? 'true' : 'false' );
+				fitHeader();
+				return;
+			}
+			open();
+		} );
 		drawer.addEventListener( 'click', function ( e ) {
 			if ( e.target.closest( '[data-bf-close]' ) ) {
 				close();
