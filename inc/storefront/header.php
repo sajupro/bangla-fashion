@@ -215,24 +215,13 @@ function bangla_fashion_topbar_links() {
 }
 
 /**
- * Product search with a category picker.
+ * Product search.
  *
  * @param string $id Unique id for the input.
  */
 function bangla_fashion_search_form( $id ) {
-	$terms   = class_exists( 'WooCommerce' ) ? bangla_fashion_nav_categories( 20 ) : array();
-	$current = isset( $_GET['product_cat'] ) ? sanitize_title( wp_unslash( $_GET['product_cat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only search.
 	?>
-	<form role="search" method="get" class="bf-search<?php echo $terms ? ' bf-search--cats' : ''; ?>" action="<?php echo esc_url( home_url( '/' ) ); ?>">
-		<?php if ( $terms ) : ?>
-			<label class="screen-reader-text" for="<?php echo esc_attr( $id ); ?>-cat"><?php esc_html_e( 'Category', 'bangla-fashion' ); ?></label>
-			<select class="bf-search__cat" id="<?php echo esc_attr( $id ); ?>-cat" name="product_cat">
-				<option value=""><?php esc_html_e( 'All categories', 'bangla-fashion' ); ?></option>
-				<?php foreach ( $terms as $term ) : ?>
-					<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $current, $term->slug ); ?>><?php echo esc_html( $term->name ); ?></option>
-				<?php endforeach; ?>
-			</select>
-		<?php endif; ?>
+	<form role="search" method="get" class="bf-search bf-search--cats" action="<?php echo esc_url( home_url( '/' ) ); ?>">
 		<label class="screen-reader-text" for="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Search products', 'bangla-fashion' ); ?></label>
 		<input type="search" id="<?php echo esc_attr( $id ); ?>" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php esc_attr_e( 'What are you looking for?', 'bangla-fashion' ); ?>" autocomplete="off">
 		<button type="button" class="bf-search__clear" data-bf-search-clear hidden><?php esc_html_e( 'Clear', 'bangla-fashion' ); ?></button>
