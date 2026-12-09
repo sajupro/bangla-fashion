@@ -695,6 +695,7 @@ body.bf-storefront {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
+	object-position: 50% 25%;
 }
 
 /* Collage of product photos when a slide has no photo of its own:
@@ -1152,6 +1153,7 @@ body.bf-storefront {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
+	object-position: 50% 25%;
 }
 
 .bf-look__text {
