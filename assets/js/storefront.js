@@ -49,6 +49,63 @@
 		update();
 	}
 
+	/* Other drawers (shop filter): [data-bf-open="id"] opens #id. */
+	document.querySelectorAll( '[data-bf-open]' ).forEach( function ( button ) {
+		var panel = document.getElementById( button.getAttribute( 'data-bf-open' ) );
+		if ( ! panel ) {
+			return;
+		}
+		var shut = function () {
+			panel.classList.remove( 'is-open' );
+			document.documentElement.classList.remove( 'bf-drawer-open' );
+			button.setAttribute( 'aria-expanded', 'false' );
+			window.setTimeout( function () {
+				panel.hidden = true;
+			}, reduceMotion ? 0 : 250 );
+			button.focus();
+		};
+		button.addEventListener( 'click', function () {
+			panel.hidden = false;
+			document.documentElement.classList.add( 'bf-drawer-open' );
+			button.setAttribute( 'aria-expanded', 'true' );
+			requestAnimationFrame( function () {
+				panel.classList.add( 'is-open' );
+				var first = panel.querySelector( 'input, a, button' );
+				if ( first ) {
+					first.focus();
+				}
+			} );
+		} );
+		panel.addEventListener( 'click', function ( e ) {
+			if ( e.target.closest( '[data-bf-close]' ) ) {
+				shut();
+			}
+		} );
+		document.addEventListener( 'keydown', function ( e ) {
+			if ( 'Escape' === e.key && ! panel.hidden ) {
+				shut();
+			}
+		} );
+	} );
+
+	/* Filter form: join ticked values into WooCommerce's filter_x=a,b. */
+	document.querySelectorAll( '.bf-filter__form' ).forEach( function ( form ) {
+		form.addEventListener( 'submit', function () {
+			form.querySelectorAll( '[data-bf-join]' ).forEach( function ( group ) {
+				var values = [];
+				group.querySelectorAll( 'input[type="checkbox"]:checked' ).forEach( function ( box ) {
+					values.push( box.value );
+				} );
+				var field = group.querySelector( 'input[type="hidden"]' );
+				field.value = values.join( ',' );
+				field.disabled = ! values.length;
+			} );
+			form.querySelectorAll( 'input[type="number"]' ).forEach( function ( input ) {
+				input.disabled = '' === input.value;
+			} );
+		} );
+	} );
+
 	/* Menu drawer ------------------------------------------------------ */
 	var toggle = document.querySelector( '.bf-menu-toggle' );
 	var drawer = document.getElementById( 'bf-drawer' );

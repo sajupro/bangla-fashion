@@ -79,6 +79,16 @@ function bangla_fashion_label_map() {
 		'Category'              => 'ক্যাটাগরি',
 		'Find our store'        => 'আমাদের দোকান',
 		'Shop now'              => 'এখনই কিনুন',
+		'Filter'                => 'ফিল্টার',
+		'Sort by:'              => 'সাজান:',
+		'Price'                 => 'দাম',
+		'Minimum price'         => 'সর্বনিম্ন দাম',
+		'Maximum price'         => 'সর্বোচ্চ দাম',
+		'Min'                   => 'সর্বনিম্ন',
+		'Max'                   => 'সর্বোচ্চ',
+		'Clear'                 => 'মুছে ফেলুন',
+		'Show products'         => 'পণ্য দেখুন',
+		'Close'                 => 'বন্ধ করুন',
 		'Chat with us on WhatsApp' => 'হোয়াটসঅ্যাপে আমাদের সাথে কথা বলুন',
 	);
 }
