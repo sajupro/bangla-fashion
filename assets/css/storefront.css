@@ -3119,6 +3119,8 @@ body.bf-storefront {
 
 .bf-cart__actions .bf-button {
 	min-height: 52px;
+	padding-top: 0;
+	padding-bottom: 0;
 }
 
 .bf-cart__actions .bf-button--outline {
