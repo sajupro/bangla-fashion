@@ -613,7 +613,7 @@ body.bf-storefront {
 	}
 
 	.bf-logo {
-		justify-content: center;
+		justify-content: flex-start;
 	}
 
 	/* 40px tall keeps the horizontal logo above its 140px minimum width. */
@@ -622,7 +622,6 @@ body.bf-storefront {
 		height: 42px;
 	}
 
-	.bf-header__search,
 	.bf-catbar,
 	.bf-action-label {
 		display: none;
@@ -630,7 +629,7 @@ body.bf-storefront {
 
 	.bf-header__actions {
 		gap: 0;
-		margin-right: -0.6em;
+		margin-right: -0.5em;
 	}
 }
 
@@ -823,13 +822,54 @@ body.bf-storefront {
 		display: none;
 	}
 
+	/* Phones: menu, logo and icons on one row, full-width search below. */
+	.bf-header__main {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas:
+			"toggle logo actions"
+			"search search search";
+		row-gap: 4px;
+		padding-bottom: 12px;
+	}
+
+	.bf-header .bf-menu-toggle {
+		grid-area: toggle;
+	}
+
+	.bf-logo {
+		grid-area: logo;
+	}
+
+	.bf-header__actions {
+		grid-area: actions;
+	}
+
+	.bf-header__search {
+		grid-area: search;
+		max-width: none;
+	}
+
+	.bf-search-close {
+		display: none !important;
+	}
+
+	.bf-storefront .bf-search--cats input[type="search"] {
+		height: 46px;
+	}
+
+	.bf-action {
+		padding: 0 0.45em;
+	}
+
 	.bf-cart {
 		width: 44px;
 		height: 44px;
+		background: transparent;
 	}
 
-	.bf-action--store {
-		display: none;
+	.bf-cart .bf-cart-count {
+		top: 0;
+		right: 0;
 	}
 }
 
