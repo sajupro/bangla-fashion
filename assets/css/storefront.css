@@ -134,6 +134,21 @@ body.bf-storefront {
 	border-color: var(--bf-accent-dark);
 }
 
+/* Links inherit colour in the storefront; keep button text readable. */
+.bf-storefront a.bf-button,
+.bf-storefront a.bf-button:hover {
+	color: #fff;
+}
+
+.bf-storefront a.bf-button--outline {
+	color: var(--bf-ink);
+}
+
+.bf-storefront a.bf-button--outline:hover,
+.bf-storefront a.bf-button--outline:focus-visible {
+	color: #fff;
+}
+
 .bf-button--outline {
 	background: transparent;
 	border-color: var(--bf-ink);
@@ -2629,6 +2644,7 @@ body.bf-storefront {
 
 .bf-search__clear {
 	flex: none;
+	white-space: nowrap;
 	padding: 0 0.6em;
 	border: 0;
 	background: none;
@@ -2657,6 +2673,8 @@ body.bf-storefront {
 
 .bf-search-panel__all {
 	display: inline-flex;
+	padding-left: 2em;
+	padding-right: 2em;
 	align-items: center;
 	gap: 0.5em;
 	margin-top: 28px;

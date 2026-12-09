@@ -86,7 +86,7 @@ function bangla_fashion_label_map() {
 		'Maximum price'         => 'সর্বোচ্চ দাম',
 		'Min'                   => 'সর্বনিম্ন',
 		'Max'                   => 'সর্বোচ্চ',
-		'Clear'                 => 'মুছে ফেলুন',
+		'Clear'                 => 'মুছুন',
 		'Show products'         => 'পণ্য দেখুন',
 		'Close'                 => 'বন্ধ করুন',
 		'Most searched products' => 'সবচেয়ে বেশি খোঁজা পণ্য',
