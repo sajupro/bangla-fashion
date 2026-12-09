@@ -2,6 +2,10 @@
 
 All notable changes to this theme are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.4.2 — 2026-12-09
+
+- Phone header: menu button and logo on the left, store, account and cart icons on the right, and a full-width search box underneath. When scrolling, only that icon row and search stay at the top.
+
 ## 0.4.1 — 2026-12-09
 
 - Header search: removed the category dropdown; the search box is a single pill.
