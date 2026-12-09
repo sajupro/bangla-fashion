@@ -721,7 +721,7 @@ body.bf-storefront {
 	flex: 1;
 	min-width: 0;
 	height: 52px;
-	padding: 0 1em;
+	padding: 0 1em 0 1.5em;
 	border: 0;
 	background: transparent;
 	box-shadow: none;

@@ -2,6 +2,10 @@
 
 All notable changes to this theme are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.4.1 — 2026-12-09
+
+- Header search: removed the category dropdown; the search box is a single pill.
+
 ## 0.4.0 — 2026-12-09
 
 - Shop and category pages: five-column grid (four, three, two on smaller screens), full width, 20 products a page.
