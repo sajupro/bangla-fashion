@@ -849,10 +849,6 @@ body.bf-storefront {
 		max-width: none;
 	}
 
-	.bf-search-close {
-		display: none !important;
-	}
-
 	.bf-storefront .bf-search--cats input[type="search"] {
 		height: 46px;
 	}
@@ -2686,9 +2682,118 @@ body.bf-storefront {
 	}
 }
 
+/* Quick-add bag button on search cards. */
+.bf-search-panel__grid li {
+	position: relative;
+	container-type: inline-size;
+}
+
+.bf-sp-quick {
+	position: absolute;
+	top: calc(133.333cqw - 54px);
+	right: 10px;
+	z-index: 2;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: #fff;
+	color: var(--bf-ink) !important;
+	box-shadow: 0 4px 12px rgba(61, 61, 59, 0.15);
+	transition: background 0.2s, color 0.2s;
+}
+
+.bf-sp-quick:hover,
+.bf-sp-quick.loading {
+	background: var(--bf-red);
+	color: #fff !important;
+}
+
+.bf-sp-quick.added::after,
+.bf-search-panel .added_to_cart {
+	display: none !important;
+}
+
+.bf-search-panel__keywords ul + .bf-search-panel__title {
+	margin-top: 2rem;
+}
+
+/* Phones: full-height panel under the header, keywords first, swipe row. */
 @media (max-width: 900px) {
 	.bf-search-panel {
+		position: fixed;
+		top: var(--bf-sp-top, 140px);
+		bottom: 0;
+		max-height: none;
+		box-shadow: none;
+		overscroll-behavior: contain;
+	}
+
+	.bf-search-open body {
+		overflow: hidden;
+	}
+
+	.bf-search-panel__inner {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.bf-search-panel__keywords {
+		order: -1;
+		padding: 24px 0 8px;
+		border-left: 0;
+	}
+
+	.bf-search-panel__products {
+		padding: 20px 0 40px;
+	}
+
+	.bf-search-panel__title,
+	.bf-search-panel__keywords .bf-search-panel__title {
+		font-size: 1.15rem;
+		margin-bottom: 0.9rem;
+	}
+
+	.bf-search-panel__keywords ul + .bf-search-panel__title {
+		margin-top: 1.75rem;
+	}
+
+	.bf-search-panel__grid {
+		grid-template-columns: none;
+		grid-auto-flow: column;
+		grid-auto-columns: 44%;
+		gap: 12px;
+		margin-right: calc(-1 * var(--bf-gutter, 16px));
+		padding-right: var(--bf-gutter, 16px);
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+	}
+
+	.bf-search-panel__grid::-webkit-scrollbar {
 		display: none;
+	}
+
+	.bf-search-panel__grid li,
+	.bf-search-panel__grid li:nth-child(5) {
+		display: block;
+		scroll-snap-align: start;
+	}
+
+	.bf-sp-quick {
+		top: calc(133.333cqw - 50px);
+		right: 8px;
+		width: 40px;
+		height: 40px;
+	}
+
+	.bf-search-panel__all {
+		box-sizing: border-box;
+		width: 100%;
+		justify-content: center;
+		min-height: 52px;
 	}
 }
 

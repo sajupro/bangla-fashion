@@ -2,6 +2,12 @@
 
 All notable changes to this theme are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.4.3 — 2026-12-09
+
+- Phone search: tapping the search box opens a full-screen panel under the header with a close (✕) button. Keywords come first, then products in a swipe row.
+- Live results show Suggestions, Collections (matching categories) and Related products, with a full-width "See all results" button on phones.
+- Search product cards have a round bag button: simple products go straight to the cart (the cart drawer opens), others open the product page.
+
 ## 0.4.2 — 2026-12-09
 
 - Phone header: menu button and logo on the left, store, account and cart icons on the right, and a full-width search box underneath. When scrolling, only that icon row and search stay at the top.

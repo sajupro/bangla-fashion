@@ -96,6 +96,8 @@ function bangla_fashion_label_map() {
 		'See all results for "%s"' => '"%s"-এর সব ফলাফল দেখুন',
 		'No products found. Try another word.' => 'কোনো পণ্য পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।',
 		'Suggestions'           => 'পরামর্শ',
+		'Collections'           => 'কালেকশন',
+		'Add %s to cart'        => '%s কার্টে যোগ করুন',
 		'Availability'          => 'স্টক',
 		'In stock'              => 'স্টকে আছে',
 		'Out of stock'          => 'স্টকে নেই',
