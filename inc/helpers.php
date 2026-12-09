@@ -43,6 +43,8 @@ function bangla_fashion_storefront_defaults() {
 		'bf_topbar_phone'     => '',
 		'bf_store_url'        => '',
 		'bf_store_label'      => __( 'Find our store', 'bangla-fashion' ),
+		'bf_search_keywords'  => '',
+		'bf_free_shipping_min' => 0,
 		'bf_sale_label'       => __( 'On sale', 'bangla-fashion' ),
 		// Homepage.
 		'bf_sf_home'          => true,

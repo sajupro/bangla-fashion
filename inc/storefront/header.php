@@ -235,6 +235,7 @@ function bangla_fashion_search_form( $id ) {
 		<?php endif; ?>
 		<label class="screen-reader-text" for="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Search products', 'bangla-fashion' ); ?></label>
 		<input type="search" id="<?php echo esc_attr( $id ); ?>" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php esc_attr_e( 'What are you looking for?', 'bangla-fashion' ); ?>" autocomplete="off">
+		<button type="button" class="bf-search__clear" data-bf-search-clear hidden><?php esc_html_e( 'Clear', 'bangla-fashion' ); ?></button>
 		<input type="hidden" name="post_type" value="product">
 		<button type="submit" aria-label="<?php esc_attr_e( 'Search', 'bangla-fashion' ); ?>"><?php echo bangla_fashion_icon( 'search', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></button>
 	</form>
@@ -291,13 +292,20 @@ function bangla_fashion_header() {
 	<header id="masthead" class="site-header bf-header" itemtype="https://schema.org/WPHeader" itemscope>
 		<div class="bf-wrap bf-header__main">
 			<button type="button" class="bf-icon-button bf-menu-toggle" aria-controls="bf-drawer" aria-expanded="false">
-				<?php echo bangla_fashion_icon( 'menu' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+				<span class="bf-menu-toggle__open"><?php echo bangla_fashion_icon( 'menu' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
+				<span class="bf-menu-toggle__close"><?php echo bangla_fashion_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
 				<span class="screen-reader-text"><?php esc_html_e( 'Menu', 'bangla-fashion' ); ?></span>
 			</button>
 
 			<div class="bf-logo site-branding"><?php bangla_fashion_logo(); ?></div>
 
-			<div class="bf-header__search"><?php bangla_fashion_search_form( 'bf-search-header' ); ?></div>
+			<div class="bf-header__search">
+				<?php bangla_fashion_search_form( 'bf-search-header' ); ?>
+				<button type="button" class="bf-search-close" data-bf-search-close hidden>
+					<?php echo bangla_fashion_icon( 'close', 24 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+					<span class="screen-reader-text"><?php esc_html_e( 'Close search', 'bangla-fashion' ); ?></span>
+				</button>
+			</div>
 
 			<div class="bf-header__actions">
 				<?php if ( '' !== $store_url ) : ?>
@@ -327,6 +335,11 @@ function bangla_fashion_header() {
 				?>
 			</div>
 		</nav>
+		<?php
+		if ( function_exists( 'bangla_fashion_search_panel' ) ) {
+			bangla_fashion_search_panel();
+		}
+		?>
 	</header>
 
 	<div id="bf-drawer" class="bf-drawer" hidden>

@@ -21,6 +21,7 @@ defined( 'ABSPATH' ) || exit;
  */
 function bangla_fashion_icon( $name, $size = 22 ) {
 	$paths = array(
+		'filter'    => '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
 		'search'    => '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
 		'user'      => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 		'bag'       => '<path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',

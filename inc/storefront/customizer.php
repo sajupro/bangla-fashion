@@ -126,6 +126,8 @@ function bangla_fashion_storefront_customize_register( $wp_customize ) {
 
 	$add( 'bf_store_url', 'bangla_fashion_header', array( 'label' => __( 'Store location link', 'bangla-fashion' ), 'description' => __( 'For example a Google Maps link. Leave empty to hide "Find our store".', 'bangla-fashion' ), 'type' => 'url' ), 'esc_url_raw' );
 	$add( 'bf_store_label', 'bangla_fashion_header', array( 'label' => __( 'Store link text', 'bangla-fashion' ), 'type' => 'text' ), $text );
+	$add( 'bf_search_keywords', 'bangla_fashion_header', array( 'label' => __( 'Popular search keywords', 'bangla-fashion' ), 'description' => __( 'Comma separated. Shown beside popular products when someone clicks the search box. Leave empty to show your categories.', 'bangla-fashion' ), 'type' => 'text' ), $text );
+	$add( 'bf_free_shipping_min', 'bangla_fashion_header', array( 'label' => __( 'Free delivery from (amount)', 'bangla-fashion' ), 'description' => __( 'Shows a progress bar in the cart drawer. Leave 0 to use your WooCommerce free shipping minimum, if any.', 'bangla-fashion' ), 'type' => 'number' ), 'absint' );
 	$add( 'bf_sale_label', 'bangla_fashion_header', array( 'label' => __( 'Sale link text', 'bangla-fashion' ), 'description' => __( 'Highlighted at the end of the category bar while products are on sale. Leave empty to hide it.', 'bangla-fashion' ), 'type' => 'text' ), $text );
 
 	// Homepage.

@@ -2,6 +2,22 @@
 
 All notable changes to this theme are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.4.0 — 2026-12-09
+
+- Shop and category pages: five-column grid (four, three, two on smaller screens), full width, 20 products a page.
+- Toolbar: Filter button and product count on the left, "Sort by" pill on the right.
+- Filter drawer from the left with open/close sections: Availability (in stock, out of stock, on sale, with counts), Price (highest price, two-handle slider and min/max fields), Category, Colour, Size and Brand, and a full-width Apply button.
+- Cart drawer: the header cart icon opens a drawer from the right (instead of the cart page) with the announcement, item list with −/+ and remove, a free-delivery progress bar, "Pair well with" products, Order note, Delivery charge and Coupon tabs, the estimated total, and View cart / Check out buttons. It also opens after adding to cart. New setting: Free delivery from (amount).
+- Sale prices show first in red with the old price struck through.
+- Search panel: clicking the header search outlines it, adds a close button and drops a panel under the header with the most popular products and keywords (Customize → Bangla Fashion → Header → Popular search keywords).
+- Live search: results appear while typing (related products, "See all results" button and suggestions), with a Clear button in the field and a dimmed page behind the panel.
+- Sort options in Bangla when Bangla labels are on.
+- Product cards: small uppercase category label and colour swatches (up to four, then +N).
+
+## 0.3.2 — 2026-12-09
+
+- Sticky header: after scrolling, only the main row stays, with a menu button beside the logo. On desktop the button drops the category row down inside the header and turns into a close button; on phones it opens the side menu. The page does not jump when the header changes.
+
 ## 0.3.1 — 2026-12-09
 
 - Header fix: the menu button no longer shows on desktop, so logo, search, store, account and cart sit in one row. Larger logo and wider search.

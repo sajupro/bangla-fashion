@@ -79,6 +79,52 @@ function bangla_fashion_label_map() {
 		'Category'              => 'ক্যাটাগরি',
 		'Find our store'        => 'আমাদের দোকান',
 		'Shop now'              => 'এখনই কিনুন',
+		'Filter'                => 'ফিল্টার',
+		'Sort by:'              => 'সাজান:',
+		'Price'                 => 'দাম',
+		'Minimum price'         => 'সর্বনিম্ন দাম',
+		'Maximum price'         => 'সর্বোচ্চ দাম',
+		'Min'                   => 'সর্বনিম্ন',
+		'Max'                   => 'সর্বোচ্চ',
+		'Clear'                 => 'মুছুন',
+		'Show products'         => 'পণ্য দেখুন',
+		'Close'                 => 'বন্ধ করুন',
+		'Most searched products' => 'সবচেয়ে বেশি খোঁজা পণ্য',
+		'Most searched keywords' => 'জনপ্রিয় খোঁজ',
+		'Close search'          => 'খোঁজ বন্ধ করুন',
+		'Related products'      => 'সম্পর্কিত পণ্য',
+		'See all results for "%s"' => '"%s"-এর সব ফলাফল দেখুন',
+		'No products found. Try another word.' => 'কোনো পণ্য পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।',
+		'Suggestions'           => 'পরামর্শ',
+		'Availability'          => 'স্টক',
+		'In stock'              => 'স্টকে আছে',
+		'Out of stock'          => 'স্টকে নেই',
+		'The highest price is %s' => 'সর্বোচ্চ দাম %s',
+		'Brand'                 => 'ব্র্যান্ড',
+		'Apply'                 => 'প্রয়োগ করুন',
+		'Clear all'             => 'সব মুছুন',
+		'Your cart (%s)'        => 'আপনার কার্ট (%s)',
+		'Your cart is empty.'   => 'আপনার কার্ট খালি।',
+		'Add %s more for free delivery.' => 'ফ্রি ডেলিভারির জন্য আর %s-এর পণ্য যোগ করুন।',
+		'You get free delivery.' => 'আপনি ফ্রি ডেলিভারি পাচ্ছেন।',
+		'Decrease quantity'     => 'পরিমাণ কমান',
+		'Increase quantity'     => 'পরিমাণ বাড়ান',
+		'Remove %s'             => '%s সরান',
+		'Pair well with'        => 'এর সাথে মানাবে',
+		'View'                  => 'দেখুন',
+		'Order note'            => 'অর্ডার নোট',
+		'Delivery charge'       => 'ডেলিভারি চার্জ',
+		'Coupon'                => 'কুপন',
+		'Add a note for your order' => 'অর্ডারের জন্য নোট লিখুন',
+		'Save'                  => 'সেভ করুন',
+		'Free'                  => 'ফ্রি',
+		'Delivery charge is shown at checkout.' => 'ডেলিভারি চার্জ চেকআউটে দেখাবে।',
+		'Remove'                => 'সরান',
+		'Coupon code'           => 'কুপন কোড',
+		'Estimated total'       => 'আনুমানিক মোট',
+		'Delivery charge is added at checkout.' => 'ডেলিভারি চার্জ চেকআউটে যোগ হবে।',
+		'View cart'             => 'কার্ট দেখুন',
+		'Check out'             => 'চেকআউট',
 		'Chat with us on WhatsApp' => 'হোয়াটসঅ্যাপে আমাদের সাথে কথা বলুন',
 	);
 }
@@ -153,4 +199,32 @@ add_filter( 'woocommerce_product_single_add_to_cart_text', 'bangla_fashion_singl
  */
 function bangla_fashion_single_add_to_cart_text( $text ) {
 	return bangla_fashion_bangla_labels() ? 'কার্টে যোগ করুন' : $text;
+}
+
+add_filter( 'woocommerce_catalog_orderby', 'bangla_fashion_orderby_labels', 20 );
+
+/**
+ * Sort options in Bangla.
+ *
+ * @param array<string, string> $options Sort options.
+ * @return array<string, string>
+ */
+function bangla_fashion_orderby_labels( $options ) {
+	if ( ! bangla_fashion_bangla_labels() ) {
+		return $options;
+	}
+	$bn = array(
+		'menu_order' => 'সাধারণ ক্রম',
+		'popularity' => 'বেশি বিক্রিত',
+		'rating'     => 'সেরা রেটিং',
+		'date'       => 'নতুন আগে',
+		'price'      => 'দাম: কম থেকে বেশি',
+		'price-desc' => 'দাম: বেশি থেকে কম',
+	);
+	foreach ( $options as $key => $label ) {
+		if ( isset( $bn[ $key ] ) ) {
+			$options[ $key ] = $bn[ $key ];
+		}
+	}
+	return $options;
 }
