@@ -91,7 +91,6 @@
 	var send = function ( action, fields ) {
 		var body = new FormData();
 		body.append( 'action', action );
-		body.append( 'nonce', window.bfCart.nonce );
 		Object.keys( fields ).forEach( function ( key ) {
 			body.append( key, fields[ key ] );
 		} );

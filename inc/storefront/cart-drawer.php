@@ -54,8 +54,7 @@ function bangla_fashion_cart_drawer_assets() {
 		'bangla-fashion-cart',
 		'bfCart',
 		array(
-			'ajax'  => admin_url( 'admin-ajax.php' ),
-			'nonce' => wp_create_nonce( 'bf_cart' ),
+			'ajax' => admin_url( 'admin-ajax.php' ),
 		)
 	);
 }
@@ -361,7 +360,15 @@ function bangla_fashion_cart_drawer_fragment( $fragments ) {
  * order note. Answers with fresh cart fragments.
  */
 function bangla_fashion_cart_ajax() {
-	check_ajax_referer( 'bf_cart', 'nonce' );
+	// No nonce: pages are fully cached, so a nonce in the page would go
+	// stale. These actions only change the visitor's own cart (like
+	// WooCommerce's own add-to-cart AJAX), and requests from other sites
+	// are refused by the Origin check.
+	$origin = isset( $_SERVER['HTTP_ORIGIN'] ) ? wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['HTTP_ORIGIN'] ) ), PHP_URL_HOST ) : '';
+	if ( $origin && wp_parse_url( home_url(), PHP_URL_HOST ) !== $origin ) {
+		wp_send_json_error( null, 403 );
+	}
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- see above.
 	$action = isset( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
 	$cart   = WC()->cart;
 
@@ -387,6 +394,8 @@ function bangla_fashion_cart_ajax() {
 		$note = isset( $_POST['note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) : '';
 		WC()->session->set( 'bf_order_note', $note );
 	}
+
+	// phpcs:enable
 
 	// Success notices are not shown in the drawer.
 	bangla_fashion_clear_notices( array( 'success', 'notice' ) );
