@@ -49,6 +49,45 @@
 		update();
 	}
 
+	/* Search panel: opens when the header search is focused. */
+	var searchPanel = document.getElementById( 'bf-search-panel' );
+	var searchBox = document.querySelector( '.bf-header__search' );
+	if ( searchPanel && searchBox && window.matchMedia ) {
+		var searchClose = searchBox.querySelector( '[data-bf-search-close]' );
+		var desktop = window.matchMedia( '(min-width: 901px)' );
+		var showSearch = function () {
+			if ( ! desktop.matches ) {
+				return;
+			}
+			searchPanel.hidden = false;
+			if ( searchClose ) {
+				searchClose.hidden = false;
+			}
+			document.documentElement.classList.add( 'bf-search-open' );
+		};
+		var hideSearch = function () {
+			searchPanel.hidden = true;
+			if ( searchClose ) {
+				searchClose.hidden = true;
+			}
+			document.documentElement.classList.remove( 'bf-search-open' );
+		};
+		searchBox.addEventListener( 'focusin', showSearch );
+		if ( searchClose ) {
+			searchClose.addEventListener( 'click', hideSearch );
+		}
+		document.addEventListener( 'keydown', function ( e ) {
+			if ( 'Escape' === e.key && ! searchPanel.hidden ) {
+				hideSearch();
+			}
+		} );
+		document.addEventListener( 'click', function ( e ) {
+			if ( ! searchPanel.hidden && ! searchPanel.contains( e.target ) && ! searchBox.contains( e.target ) ) {
+				hideSearch();
+			}
+		} );
+	}
+
 	/* Other drawers (shop filter): [data-bf-open="id"] opens #id. */
 	document.querySelectorAll( '[data-bf-open]' ).forEach( function ( button ) {
 		var panel = document.getElementById( button.getAttribute( 'data-bf-open' ) );

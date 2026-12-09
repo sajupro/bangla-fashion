@@ -298,7 +298,13 @@ function bangla_fashion_header() {
 
 			<div class="bf-logo site-branding"><?php bangla_fashion_logo(); ?></div>
 
-			<div class="bf-header__search"><?php bangla_fashion_search_form( 'bf-search-header' ); ?></div>
+			<div class="bf-header__search">
+				<?php bangla_fashion_search_form( 'bf-search-header' ); ?>
+				<button type="button" class="bf-search-close" data-bf-search-close hidden>
+					<?php echo bangla_fashion_icon( 'close', 24 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+					<span class="screen-reader-text"><?php esc_html_e( 'Close search', 'bangla-fashion' ); ?></span>
+				</button>
+			</div>
 
 			<div class="bf-header__actions">
 				<?php if ( '' !== $store_url ) : ?>
@@ -328,6 +334,11 @@ function bangla_fashion_header() {
 				?>
 			</div>
 		</nav>
+		<?php
+		if ( function_exists( 'bangla_fashion_search_panel' ) ) {
+			bangla_fashion_search_panel();
+		}
+		?>
 	</header>
 
 	<div id="bf-drawer" class="bf-drawer" hidden>

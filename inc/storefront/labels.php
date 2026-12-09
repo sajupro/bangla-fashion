@@ -89,6 +89,9 @@ function bangla_fashion_label_map() {
 		'Clear'                 => 'মুছে ফেলুন',
 		'Show products'         => 'পণ্য দেখুন',
 		'Close'                 => 'বন্ধ করুন',
+		'Most searched products' => 'সবচেয়ে বেশি খোঁজা পণ্য',
+		'Most searched keywords' => 'জনপ্রিয় খোঁজ',
+		'Close search'          => 'খোঁজ বন্ধ করুন',
 		'Chat with us on WhatsApp' => 'হোয়াটসঅ্যাপে আমাদের সাথে কথা বলুন',
 	);
 }
@@ -163,4 +166,32 @@ add_filter( 'woocommerce_product_single_add_to_cart_text', 'bangla_fashion_singl
  */
 function bangla_fashion_single_add_to_cart_text( $text ) {
 	return bangla_fashion_bangla_labels() ? 'কার্টে যোগ করুন' : $text;
+}
+
+add_filter( 'woocommerce_catalog_orderby', 'bangla_fashion_orderby_labels', 20 );
+
+/**
+ * Sort options in Bangla.
+ *
+ * @param array<string, string> $options Sort options.
+ * @return array<string, string>
+ */
+function bangla_fashion_orderby_labels( $options ) {
+	if ( ! bangla_fashion_bangla_labels() ) {
+		return $options;
+	}
+	$bn = array(
+		'menu_order' => 'সাধারণ ক্রম',
+		'popularity' => 'বেশি বিক্রিত',
+		'rating'     => 'সেরা রেটিং',
+		'date'       => 'নতুন আগে',
+		'price'      => 'দাম: কম থেকে বেশি',
+		'price-desc' => 'দাম: বেশি থেকে কম',
+	);
+	foreach ( $options as $key => $label ) {
+		if ( isset( $bn[ $key ] ) ) {
+			$options[ $key ] = $bn[ $key ];
+		}
+	}
+	return $options;
 }
