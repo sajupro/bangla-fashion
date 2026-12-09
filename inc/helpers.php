@@ -25,7 +25,82 @@ function bangla_fashion_defaults() {
 		'bf_whatsapp_message'        => __( 'আসসালামু আলাইকুম, আমি এই পণ্যটি অর্ডার করতে চাই: {product} — {url}', 'bangla-fashion' ),
 		'bf_size_guide_page'         => 0,
 		'bf_footer_text'             => '© {year} {site}',
+	) + bangla_fashion_storefront_defaults();
+}
+
+/**
+ * Defaults of the storefront design settings (header, homepage, footer).
+ *
+ * @return array<string, mixed>
+ */
+function bangla_fashion_storefront_defaults() {
+	$defaults = array(
+		// Header.
+		'bf_sf_header'        => true,
+		'bf_announcement'     => __( 'Cash on delivery all over Bangladesh', 'bangla-fashion' ),
+		'bf_topbar_phone'     => '',
+		// Homepage.
+		'bf_sf_home'          => true,
+		'bf_promo_heading'    => __( 'Last chance', 'bangla-fashion' ),
+		'bf_promo_text'       => '',
+		'bf_promo_code'       => '',
+		'bf_promo_end'        => '',
+		'bf_tabs_heading'     => __( 'Our latest collection', 'bangla-fashion' ),
+		'bf_cats_heading'     => __( 'Shop by category', 'bangla-fashion' ),
+		'bf_look_image'       => 0,
+		'bf_look_heading'     => __( 'Shop the look', 'bangla-fashion' ),
+		'bf_look_text'        => __( 'Pieces our customers keep coming back for, picked to wear together.', 'bangla-fashion' ),
+		'bf_reviews_heading'  => __( 'What our customers say', 'bangla-fashion' ),
+		'bf_help_heading'     => __( 'Not sure about the size?', 'bangla-fashion' ),
+		'bf_help_text'        => __( 'Send us a message on WhatsApp with your height and usual size, and we will help you choose before you order.', 'bangla-fashion' ),
+		'bf_new_badge_days'   => 30,
+		// Footer.
+		'bf_sf_footer'        => true,
+		'bf_footer_about'     => __( 'Everyday clothing for Bangladesh, delivered to your door. Pay cash when your order arrives.', 'bangla-fashion' ),
+		'bf_footer_email'     => '',
+		'bf_footer_address'   => '',
+		'bf_social_facebook'  => '',
+		'bf_social_instagram' => '',
+		'bf_social_tiktok'    => '',
+		'bf_social_youtube'   => '',
 	);
+
+	$slides = array(
+		1 => array(
+			'heading' => __( 'New season, made for everyday', 'bangla-fashion' ),
+			'text'    => __( 'Fresh styles every week, with home delivery across Bangladesh.', 'bangla-fashion' ),
+			'button'  => __( 'Shop now', 'bangla-fashion' ),
+		),
+		2 => array(
+			'heading' => '',
+			'text'    => '',
+			'button'  => '',
+		),
+		3 => array(
+			'heading' => '',
+			'text'    => '',
+			'button'  => '',
+		),
+	);
+	foreach ( $slides as $n => $slide ) {
+		$defaults[ "bf_hero{$n}_image" ]   = 0;
+		$defaults[ "bf_hero{$n}_heading" ] = $slide['heading'];
+		$defaults[ "bf_hero{$n}_text" ]    = $slide['text'];
+		$defaults[ "bf_hero{$n}_button" ]  = $slide['button'];
+		$defaults[ "bf_hero{$n}_link" ]    = '';
+	}
+
+	$values = array(
+		1 => array( __( 'Cash on delivery', 'bangla-fashion' ), __( 'Pay when your order reaches your door.', 'bangla-fashion' ) ),
+		2 => array( __( 'Delivery across Bangladesh', 'bangla-fashion' ), __( 'Inside and outside Dhaka, to all 64 districts.', 'bangla-fashion' ) ),
+		3 => array( __( 'Help on WhatsApp', 'bangla-fashion' ), __( 'Questions about size or fabric? Message us any time.', 'bangla-fashion' ) ),
+	);
+	foreach ( $values as $n => $value ) {
+		$defaults[ "bf_value{$n}_title" ] = $value[0];
+		$defaults[ "bf_value{$n}_text" ]  = $value[1];
+	}
+
+	return $defaults;
 }
 
 /**

@@ -261,20 +261,20 @@ check( 'fresh shop: Sylhet → Outside Dhaka ৳120', 'Outside Dhaka' === $zone-
 echo "Updater\n";
 $release = json_encode(
 	array(
-		'tag_name'   => 'v0.2.0',
+		'tag_name'   => 'v9.9.0',
 		'draft'      => false,
 		'prerelease' => false,
-		'html_url'   => 'https://github.com/sajupro/bangla-fashion/releases/tag/v0.2.0',
+		'html_url'   => 'https://github.com/sajupro/bangla-fashion/releases/tag/v9.9.0',
 		'assets'     => array(
-			array( 'name' => 'other.zip', 'browser_download_url' => 'https://github.com/sajupro/bangla-fashion/releases/download/v0.2.0/other.zip' ),
-			array( 'name' => 'bangla-fashion.zip', 'browser_download_url' => 'https://github.com/sajupro/bangla-fashion/releases/download/v0.2.0/bangla-fashion.zip' ),
+			array( 'name' => 'other.zip', 'browser_download_url' => 'https://github.com/sajupro/bangla-fashion/releases/download/v9.9.0/other.zip' ),
+			array( 'name' => 'bangla-fashion.zip', 'browser_download_url' => 'https://github.com/sajupro/bangla-fashion/releases/download/v9.9.0/bangla-fashion.zip' ),
 		),
 	)
 );
 $r = bangla_fashion_parse_release( 200, $release );
-check( 'parses version and package', $r && '0.2.0' === $r['version'] && false !== strpos( $r['package'], '/v0.2.0/bangla-fashion.zip' ) );
+check( 'parses version and package', $r && '9.9.0' === $r['version'] && false !== strpos( $r['package'], '/v9.9.0/bangla-fashion.zip' ) );
 check( 'rejects missing asset', null === bangla_fashion_parse_release( 200, str_replace( 'bangla-fashion.zip"', 'x.zip"', $release ) ) );
-check( 'rejects foreign download URL', null === bangla_fashion_parse_release( 200, str_replace( 'https:\/\/github.com\/sajupro\/bangla-fashion\/releases\/download\/v0.2.0\/bangla-fashion.zip', 'https:\/\/evil.example\/b.zip', $release ) ) );
+check( 'rejects foreign download URL', null === bangla_fashion_parse_release( 200, str_replace( 'https:\/\/github.com\/sajupro\/bangla-fashion\/releases\/download\/v9.9.0\/bangla-fashion.zip', 'https:\/\/evil.example\/b.zip', $release ) ) );
 check( 'rejects prerelease', null === bangla_fashion_parse_release( 200, str_replace( '"prerelease":false', '"prerelease":true', $release ) ) );
 check( 'rejects HTTP error', null === bangla_fashion_parse_release( 403, $release ) );
 
@@ -296,7 +296,7 @@ delete_site_transient( BANGLA_FASHION_UPDATE_TRANSIENT );
 $theme  = wp_get_theme( 'bangla-fashion' );
 $update = apply_filters( 'update_themes_github.com', false, array( 'UpdateURI' => $theme->get( 'UpdateURI' ), 'RequiresPHP' => '7.4', 'RequiresWP' => '6.5' ), 'bangla-fashion' );
 check( 'Update URI header read by WordPress', 'https://github.com/sajupro/bangla-fashion' === $theme->get( 'UpdateURI' ) );
-check( 'offers update', is_array( $update ) && '0.2.0' === $update['version'] && 'bangla-fashion' === $update['theme'] );
+check( 'offers update', is_array( $update ) && '9.9.0' === $update['version'] && 'bangla-fashion' === $update['theme'] );
 apply_filters( 'update_themes_github.com', false, array( 'UpdateURI' => $theme->get( 'UpdateURI' ) ), 'bangla-fashion' );
 check( 'second check served from cache', 1 === $requests, "$requests requests" );
 check( 'ignores other GitHub themes', false === apply_filters( 'update_themes_github.com', false, array( 'UpdateURI' => 'https://github.com/someone/else' ), 'else' ) );
@@ -316,7 +316,25 @@ add_filter(
 );
 wp_update_themes();
 $t = get_site_transient( 'update_themes' );
-check( 'shows in Dashboard → Updates', isset( $t->response['bangla-fashion'] ) && '0.2.0' === $t->response['bangla-fashion']['new_version'] && false !== strpos( $t->response['bangla-fashion']['package'], 'bangla-fashion.zip' ), wp_json_encode( $t->response['bangla-fashion'] ?? null ) );
+check( 'shows in Dashboard → Updates', isset( $t->response['bangla-fashion'] ) && '9.9.0' === $t->response['bangla-fashion']['new_version'] && false !== strpos( $t->response['bangla-fashion']['package'], 'bangla-fashion.zip' ), wp_json_encode( $t->response['bangla-fashion'] ?? null ) );
+
+echo "Storefront design\n";
+check( 'storefront modules loaded', function_exists( 'bangla_fashion_header' ) && function_exists( 'bangla_fashion_home_sections' ) && function_exists( 'bangla_fashion_card_badge' ) );
+check( 'storefront on by default', bangla_fashion_storefront( 'header' ) && bangla_fashion_storefront( 'home' ) && bangla_fashion_storefront( 'footer' ) );
+$sale = new WC_Product_Simple();
+$sale->set_regular_price( '1000' );
+$sale->set_sale_price( '750' );
+check( 'discount percent', 25 === bangla_fashion_discount_percent( $sale ) );
+check( 'datetime sanitiser', '2027-01-31T23:59' === bangla_fashion_sanitize_datetime( '2027-01-31T23:59' ) && '' === bangla_fashion_sanitize_datetime( 'soon' ) );
+check( 'default hero slide', 1 === count( bangla_fashion_hero_slides() ) );
+check( 'three benefits', 3 === count( bangla_fashion_values() ) );
+ob_start();
+bangla_fashion_header();
+$header = ob_get_clean();
+check( 'header has search, cart and drawer', false !== strpos( $header, 'name="post_type" value="product"' ) && false !== strpos( $header, 'bf-cart-count' ) && false !== strpos( $header, 'id="bf-drawer"' ) );
+set_theme_mod( 'bf_sf_home', false );
+check( 'homepage can be switched off', ! bangla_fashion_storefront( 'home' ) );
+remove_theme_mod( 'bf_sf_home' );
 
 echo "\n$pass passed, $fail failed\n";
 exit( $fail ? 1 : 0 );
