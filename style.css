@@ -1,0 +1,26 @@
+/*
+Theme Name:        Bangla Fashion
+Theme URI:         https://github.com/sajupro/bangla-fashion
+Description:       A GeneratePress child theme for WooCommerce fashion and clothing stores in Bangladesh. Adds a locally hosted Bangla font with clear numerals, a checkout tuned for Bangladeshi customers (district dropdown, mobile number check, no postcode), Bangla district names, an optional Bangla-digit price display, fabric and care details, a size guide tab, WhatsApp ordering and automatic updates from GitHub releases.
+Author:            Salah Uddin
+Author URI:        https://github.com/sajupro
+Template:          generatepress
+Version:           0.1.0
+Requires at least: 6.5
+Tested up to:      7.2
+Requires PHP:      7.4
+License:           Apache-2.0
+License URI:       https://www.apache.org/licenses/LICENSE-2.0
+Text Domain:       bangla-fashion
+Domain Path:       /languages
+Update URI:        https://github.com/sajupro/bangla-fashion
+Tags:              e-commerce, translation-ready
+
+WC requires at least: 9.9
+WC tested up to:      11.3
+*/
+
+/*
+ * Styles live in assets/css/theme.css so they can be versioned and
+ * cache-busted separately. This file only carries the theme header.
+ */
